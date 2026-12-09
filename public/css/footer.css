@@ -1,0 +1,420 @@
+/* ==========================================================================
+   Footer BPKAD (prefix kelas: ft-)
+   ========================================================================== */
+
+.ft {
+    --ft-bg: #090541;
+    --ft-bg-2: #050230;
+    --ft-teks: rgba(255, 255, 255, .78);
+    --ft-redup: rgba(255, 255, 255, .55);
+    --ft-garis: rgba(255, 255, 255, .12);
+    /* oranye lebih cerah: kontras ±8,4:1 terhadap latar footer (WCAG AAA) */
+    --ft-aksen: #ff8c42;
+
+    position: relative;
+    color: var(--ft-teks);
+    background:
+        radial-gradient(900px 400px at 100% 0%, rgba(255, 140, 66, .10), transparent 60%),
+        radial-gradient(700px 380px at 0% 100%, rgba(80, 120, 255, .10), transparent 60%),
+        linear-gradient(180deg, var(--ft-bg) 0%, var(--ft-bg-2) 100%);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.ft a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.ft a:hover {
+    color: #fff;
+}
+
+.ft-isi {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 64px 24px 32px;
+}
+
+.ft-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr .8fr 1.15fr;
+    gap: 40px;
+}
+
+.ft h2 {
+    margin: 0 0 18px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #fff;
+}
+
+/* ---------- Kolom 1: identitas ---------- */
+.ft-merek {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.ft-merek img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.ft-merek strong {
+    display: block;
+    color: #fff;
+    font-size: 17px;
+    line-height: 1.25;
+}
+
+.ft-merek span {
+    font-size: 12px;
+    color: var(--ft-redup);
+}
+
+.ft-sejarah {
+    margin: 0 0 10px;
+    color: var(--ft-teks);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    overflow: hidden;
+}
+
+.ft-sejarah * {
+    color: inherit !important;
+    font-size: inherit !important;
+    margin: 0 !important;
+    background: none !important;
+}
+
+.ft-selengkapnya {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ft-aksen) !important;
+}
+
+.ft-sosial {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.ft-sosial a {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid var(--ft-garis);
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+    transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.ft-sosial a:hover {
+    transform: translateY(-2px);
+    border-color: transparent;
+}
+
+.ft-sosial a.ig:hover {
+    background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af);
+}
+
+.ft-sosial a.yt:hover {
+    background: #ff0000;
+}
+
+.ft-sosial svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* ---------- Kolom 2: kontak ---------- */
+.ft-kontak {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ft-kontak li {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.ft-kontak .ft-ikon {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 140, 66, .16);
+    color: var(--ft-aksen);
+}
+
+.ft-kontak .ft-ikon svg {
+    width: 17px;
+    height: 17px;
+}
+
+.ft-kontak small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ft-redup);
+}
+
+.ft-kontak .ft-nilai {
+    display: block;
+    color: #fff;
+    font-size: 14px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.ft-kontak a.ft-nilai:hover {
+    color: var(--ft-aksen);
+}
+
+/* ---------- Kolom 3: tautan ---------- */
+.ft-tautan {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ft-tautan a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    transition: color .2s ease, transform .2s ease;
+}
+
+.ft-tautan a::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ft-aksen);
+    opacity: .7;
+}
+
+.ft-tautan a:hover {
+    transform: translateX(3px);
+}
+
+/* ---------- Kolom 4: peta ---------- */
+.ft-peta {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--ft-garis);
+    aspect-ratio: 4 / 3;
+    background: rgba(255, 255, 255, .05);
+}
+
+.ft-peta iframe {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
+}
+
+.ft-peta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ft-aksen) !important;
+}
+
+/* ---------- Statistik kunjungan ---------- */
+.ft-statistik {
+    margin-top: 48px;
+    padding: 18px 22px;
+    border: 1px solid var(--ft-garis);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .04);
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+}
+
+.ft-statistik-judul {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    margin-right: auto;
+}
+
+.ft-statistik-judul svg {
+    width: 20px;
+    height: 20px;
+    color: var(--ft-aksen);
+}
+
+.ft-statistik dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 32px;
+    margin: 0;
+}
+
+.ft-statistik dl div {
+    display: flex;
+    flex-direction: column;
+}
+
+.ft-statistik dt {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--ft-redup);
+}
+
+.ft-statistik dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+}
+
+.ft-statistik dd.total {
+    color: var(--ft-aksen);
+}
+
+/* ---------- Bar bawah ---------- */
+.ft-bawah {
+    border-top: 1px solid var(--ft-garis);
+}
+
+.ft-bawah-isi {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--ft-redup);
+}
+
+.ft-bawah-isi nav {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.ft-bawah-isi nav a:hover {
+    color: var(--ft-aksen);
+}
+
+/* ---------- Shimmer saat data dimuat ---------- */
+.ft-sk {
+    display: block;
+    height: 11px;
+    width: 160px;
+    max-width: 100%;
+    margin: 6px 0 4px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, .08) 25%, rgba(255, 255, 255, .18) 50%, rgba(255, 255, 255, .08) 75%);
+    background-size: 200% 100%;
+    animation: ft-kilau 1.2s ease-in-out infinite;
+}
+
+.ft-sk.penuh {
+    width: 100%;
+}
+
+.ft-sk.pendek {
+    width: 60%;
+}
+
+@keyframes ft-kilau {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .ft-sk {
+        animation: none;
+    }
+
+    .ft-sosial a,
+    .ft-tautan a {
+        transition: none;
+    }
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 1100px) {
+    .ft-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .ft-isi {
+        padding: 48px 16px 24px;
+    }
+
+    .ft-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .ft-statistik {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .ft-statistik dl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+
+    .ft-bawah-isi {
+        flex-direction: column;
+        text-align: center;
+        padding: 16px;
+    }
+}

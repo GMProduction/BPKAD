@@ -22,14 +22,7 @@ class HomeController extends Controller
      */
     public function index()
     {
-        if (!session()->has('visited_home')) {
-            Visit::create([
-                'page' => 'home',
-                'ip_address' => Request::ip(),
-            ]);
-
-            session(['visited_home' => true]);
-        }
+        // Pencatatan kunjungan dipindah ke middleware App\Http\Middleware\CatatKunjungan
 
         // Statistik kunjungan
 
@@ -48,7 +41,7 @@ class HomeController extends Controller
      */
     public function image_slider()
     {
-        return Slider::select(['image'])->get();
+        return Slider::select(['image'])->orderBy('id')->get();
     }
 
 
@@ -66,7 +59,8 @@ class HomeController extends Controller
     }
     public function articles()
     {
-        return Article::orderBy('created_at', 'desc')
+        return Article::orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
             ->skip(1)
             ->take(6)
             ->get();
@@ -74,7 +68,8 @@ class HomeController extends Controller
 
     public function firstarticle()
     {
-        return Article::orderBy('created_at', 'desc')
+        return Article::orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
             ->first();
     }
 

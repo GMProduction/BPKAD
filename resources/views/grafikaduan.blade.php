@@ -8,14 +8,14 @@
                 <a class="font-bold text-white">Grafik Pengelola Aduan bpkad surakarta</a>
             </div>
         </div>
-        <img class="background-image" src="{{ asset('assets/local/aduan.png') }}" alt="Background" />
+        <img class="background-image" src="{{ asset('assets/local/aduan.png') }}" alt="" />
     </div>
 
 
 
 
     <section class="visi-misi-section">
-        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="Aspirasi Image" />
+        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="" />
 
         <div class="visi-misi-wrapper">
 
@@ -28,10 +28,10 @@
                     <div class="card-body">
                         <div class="flex gap-4 w-[95%] mx-auto flex-wrap">
                             <div class="flex-1 w-full">
-                                <div class="bg-white p-10   mx-auto shadow-md mb-6 transform transition duration-500">
+                                <div class="panel-isi">
                                     <p class="text-primary font-bold text-3xl italic  text-center mb-10">Data Aduan</p>
                                     <div class="relative overflow-x-auto">
-                                        <table class="w-full text-md text-left rtl:text-right text-gray-500 ">
+                                        <table class="w-full text-md text-left rtl:text-right text-gray-500 tbl-modern">
                                             <thead class="text-xs text-gray-700 uppercase bg-gray-50 ">
                                                 <tr>
                                                     <th scope="col" class="px-6 py-3">
@@ -82,8 +82,7 @@
                             </div>
                             <div class=" md:w-[500px] w-full">
                                 <div
-                                    class="bg-white p-10 mx-auto shadow-md mb-6 transform
-                transition duration-500">
+                                    class="panel-isi">
                                     <p class="text-primary font-bold text-3xl italic  text-center mb-10">Grafik
                                         Pengelola Aduan</p>
                                     <form class="max-w-sm mx-auto mb-12">

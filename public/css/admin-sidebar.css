@@ -1,0 +1,712 @@
+/* ==========================================================================
+   Sidebar panel admin (prefix: sb-)
+   Dimuat setelah admin-genosstyle.css dan menimpa gaya sidebar lama.
+   ========================================================================== */
+
+.admin .sidebar.sb {
+    --sb-bg: #ffffff;
+    --sb-teks: #475569;
+    --sb-gelap: #0f172a;
+    --sb-redup: #94a3b8;
+    --sb-garis: #eef0f3;
+    --sb-hover: #f5f7fa;
+    --sb-aksen: #ff4400;
+    --sb-aksen-lembut: #fff1ea;
+
+    position: sticky;
+    top: 0;
+    flex: none;
+    width: 264px;
+    height: 100vh;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--sb-bg);
+    color: var(--sb-teks);
+    box-shadow: none;
+    border-right: 1px solid #e5e7eb;
+    font-family: "Poppins", "Noto Sans", system-ui, sans-serif;
+    z-index: 30;
+    transition: width .25s ease, transform .25s ease;
+}
+
+.sb *,
+.sb *::before,
+.sb *::after {
+    box-sizing: border-box;
+}
+
+.sb ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.sb .material-symbols-outlined {
+    font-size: 21px;
+    line-height: 1;
+    flex: none;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+/* ---------- Identitas ---------- */
+.sb-merek {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 16px 16px;
+    border-bottom: 1px solid var(--sb-garis);
+}
+
+.sb-merek-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+    text-decoration: none;
+    color: var(--sb-gelap);
+}
+
+.sb-logo {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    border: 1px solid #e5e7eb;
+}
+
+.sb-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sb-merek-teks {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    white-space: nowrap;
+}
+
+.sb-merek-teks strong {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.sb-merek-teks small {
+    font-size: 11.5px;
+    color: var(--sb-redup);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sb-tutup-hp {
+    display: none;
+    border: 0;
+    background: transparent;
+    color: var(--sb-teks);
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.sb-tutup-hp:hover {
+    background: var(--sb-hover);
+}
+
+/* ---------- Menu ---------- */
+.sb-menu {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px 12px 16px;
+    scrollbar-width: thin;
+    scrollbar-color: #e2e8f0 transparent;
+}
+
+.sb-judul {
+    margin: 18px 12px 8px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sb-redup);
+    white-space: nowrap;
+}
+
+.sb-link {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    margin-bottom: 2px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--sb-teks);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+.sb-link:hover {
+    background: var(--sb-hover);
+    color: var(--sb-gelap);
+}
+
+.sb-link:focus-visible,
+.sb-keluar:focus-visible,
+.sb-merek-link:focus-visible,
+.sb-tutup-hp:focus-visible {
+    outline: 3px solid #ffbf00;
+    outline-offset: 1px;
+}
+
+.sb-teks {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sb-link.aktif {
+    background: var(--sb-aksen-lembut);
+    color: var(--sb-aksen);
+    font-weight: 600;
+}
+
+.sb-link.aktif .material-symbols-outlined {
+    font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+}
+
+/* Grup yang dapat dibuka-tutup */
+.sb-grup-tombol.induk-aktif {
+    color: var(--sb-gelap);
+    font-weight: 600;
+}
+
+.sb-panah {
+    transition: transform .2s ease;
+    font-size: 20px !important;
+    opacity: .7;
+}
+
+.sb-grup.terbuka .sb-panah {
+    transform: rotate(180deg);
+}
+
+.sb-sub {
+    display: none;
+    position: relative;
+    margin: 2px 0 6px 22px !important;
+    padding-left: 10px !important;
+    border-left: 1px solid var(--sb-garis);
+}
+
+.sb-grup.terbuka .sb-sub {
+    display: block;
+}
+
+.sb-sublink {
+    padding: 8px 10px;
+    font-size: 13.5px;
+    gap: 10px;
+}
+
+.sb-sublink .material-symbols-outlined {
+    font-size: 18px;
+}
+
+
+
+/* ---------- Badge jumlah pengingat data ---------- */
+.sb-atas {
+    margin-top: 6px !important;
+}
+
+.sb-badge {
+    flex: none;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.sb-badge.tinggi {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.sb-link.aktif .sb-badge {
+    background: #ff4400;
+    color: #fff;
+}
+
+/* Mode lipat: badge menjadi titik kecil di pojok ikon */
+.admin.minimize .sb .sb-badge {
+    position: absolute;
+    top: 6px;
+    right: 14px;
+    min-width: 0;
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    font-size: 0;
+    background: #f59e0b;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.admin.minimize .sb .sb-badge.tinggi {
+    background: #dc2626;
+}
+
+@media (max-width: 991px) {
+    .admin.minimize .sb .sb-badge {
+        position: static;
+        width: auto;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 6px;
+        font-size: 11px;
+        box-shadow: none;
+    }
+}
+
+/* ---------- Bawah ---------- */
+.sb-bawah {
+    padding: 12px;
+    border-top: 1px solid var(--sb-garis);
+}
+
+.sb-situs {
+    margin-bottom: 10px;
+}
+
+.sb-pengguna {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid var(--sb-garis);
+}
+
+.sb-avatar {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ff6a2b, #ff4400);
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.sb-pengguna-teks {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.sb-pengguna-teks strong {
+    color: var(--sb-gelap);
+    font-size: 13.5px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sb-pengguna-teks small {
+    color: var(--sb-redup);
+    font-size: 11.5px;
+}
+
+.sb-keluar {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sb-teks);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+
+.sb-keluar:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.sb .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   Mode lipat (desktop): hanya ikon
+   ========================================================================== */
+.admin.minimize .sidebar.sb {
+    width: 76px;
+}
+
+.admin.minimize .sb .sb-merek {
+    justify-content: center;
+    padding: 18px 8px 16px;
+}
+
+.admin.minimize .sb .sb-merek-link {
+    justify-content: center;
+    flex: none;
+}
+
+.admin.minimize .sb .sb-merek-teks,
+.admin.minimize .sb .sb-teks,
+.admin.minimize .sb .sb-panah,
+.admin.minimize .sb .sb-pengguna-teks,
+.admin.minimize .sb .sb-avatar {
+    display: none;
+}
+
+.admin.minimize .sb .sb-menu {
+    padding: 8px 10px 16px;
+}
+
+.admin.minimize .sb .sb-judul {
+    margin: 14px 0 6px;
+    height: 1px;
+    background: var(--sb-garis);
+    font-size: 0;
+}
+
+.admin.minimize .sb .sb-link {
+    justify-content: center;
+    padding: 11px 0;
+}
+
+.admin.minimize .sb .sb-sub {
+    display: block;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0;
+}
+
+.admin.minimize .sb .sb-grup-tombol {
+    display: none;
+}
+
+.admin.minimize .sb .sb-bawah {
+    padding: 10px;
+}
+
+.admin.minimize .sb .sb-pengguna {
+    justify-content: center;
+    padding: 6px;
+    background: transparent;
+    border: 0;
+}
+
+/* Tooltip label saat dilipat */
+.sb-tooltip {
+    position: fixed;
+    z-index: 2000;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #fff;
+    font-family: "Poppins", "Noto Sans", sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .2);
+    transform: translateY(-50%);
+}
+
+/* ==========================================================================
+   HP & tablet: sidebar menjadi menu geser (drawer)
+   ========================================================================== */
+.sb-buka-hp {
+    display: none;
+}
+
+@media (max-width: 991px) {
+
+    .admin .sidebar.sb,
+    .admin.minimize .sidebar.sb {
+        display: flex !important;
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        max-width: 86vw;
+        transform: translateX(-100%);
+        box-shadow: 0 0 40px rgba(0, 0, 0, .35);
+    }
+
+    .admin.sb-terbuka .sidebar.sb {
+        transform: translateX(0);
+    }
+
+    /* Di HP tampilan selalu lengkap (bukan mode ikon) */
+    .admin.minimize .sb .sb-merek-teks,
+    .admin.minimize .sb .sb-teks,
+    .admin.minimize .sb .sb-pengguna-teks,
+    .admin.minimize .sb .sb-avatar {
+        display: flex;
+    }
+
+    .admin.minimize .sb .sb-teks {
+        display: block;
+    }
+
+    .admin.minimize .sb .sb-link {
+        justify-content: flex-start;
+        padding: 10px 12px;
+    }
+
+    .admin.minimize .sb .sb-grup-tombol {
+        display: flex;
+    }
+
+    .admin.minimize .sb .sb-judul {
+        height: auto;
+        background: none;
+        font-size: 10.5px;
+        margin: 18px 12px 8px;
+    }
+
+    .sb-tutup-hp {
+        display: inline-flex;
+    }
+
+    .sb-latar {
+        position: fixed;
+        inset: 0;
+        z-index: 25;
+        background: rgba(2, 6, 23, .5);
+        backdrop-filter: blur(2px);
+    }
+
+    .sb-buka-hp {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #0f172a;
+        cursor: pointer;
+    }
+
+    .sb-buka-hp:hover {
+        background: #f1f5f9;
+    }
+
+    /* tombol lipat desktop tidak dipakai di HP */
+    .admin .gen-nav .start .nav-button {
+        display: none !important;
+    }
+
+    .admin .gen-body .bottombar {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin .sidebar.sb,
+    .sb-link,
+    .sb-panah {
+        transition: none;
+    }
+}
+
+/* ==========================================================================
+   Navbar atas: judul halaman yang sedang dibuka (prefix: nb-)
+   ========================================================================== */
+.admin .gen-body .gen-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 68px;
+    padding: 0 20px 0 12px;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: saturate(160%) blur(8px);
+    box-shadow: none;
+    border-bottom: 1px solid #e5e7eb;
+    font-family: "Poppins", "Noto Sans", system-ui, sans-serif;
+}
+
+.admin .gen-body .gen-nav .start {
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+}
+
+.admin .gen-body .gen-nav .start .nav-button {
+    margin-left: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #64748b;
+    flex: none;
+}
+
+.admin .gen-body .gen-nav .start .nav-button:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.nb-judul {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 1px solid #e5e7eb;
+}
+
+.nb-ikon {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff1ea;
+    color: #ff4400;
+}
+
+.nb-ikon .material-symbols-outlined {
+    font-size: 21px;
+    font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+}
+
+.nb-teks {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.nb-teks h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nb-remah ol {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.nb-remah li {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.nb-remah li+li::before {
+    content: "\203A";
+    margin: 0 6px;
+    color: #cbd5e1;
+}
+
+.nb-remah a,
+.nb-remah span {
+    color: #94a3b8;
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nb-remah a:hover {
+    color: #ff4400;
+}
+
+@media (max-width: 991px) {
+    .admin .gen-body .gen-nav {
+        height: 60px;
+        padding: 0 12px 0 8px;
+    }
+
+    .nb-judul {
+        padding-left: 8px;
+        border-left: 0;
+        gap: 10px;
+    }
+
+    .nb-ikon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .nb-teks h1 {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .nb-ikon {
+        display: none;
+    }
+}

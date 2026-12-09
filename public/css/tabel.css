@@ -1,0 +1,465 @@
+/* ==========================================================================
+   Tabel modern (prefix: tbl-)
+   Pakai: tambahkan class "tbl-modern" pada <table>. Script di base.blade.php akan:
+   - mengubah tautan "Download/Link/Document" menjadi tombol,
+   - mengubah isi "-" menjadi label "Belum tersedia",
+   - mengubah sel tahun menjadi badge,
+   - menambahkan label kolom untuk tampilan kartu di HP.
+   ========================================================================== */
+
+/* Isi panel tanpa lapisan tambahan (menggantikan panel putih ber-bayangan di dalam kartu) */
+.panel-isi {
+    width: 100%;
+    margin: 0 0 8px;
+}
+
+/* HP: kurangi padding bertumpuk pada panel (section 16px + container 12px + isi kartu 40px) */
+@media (max-width: 640px) {
+    .visi-misi-section .container {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .card-visimisi .card-body {
+        padding: 20px 14px;
+    }
+}
+
+.tbl-bungkus {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+}
+
+table.tbl-modern {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 15px;
+    color: #1f2937;
+    background: #fff;
+}
+
+.tbl-modern thead th {
+    padding: 13px 18px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    white-space: nowrap;
+}
+
+.tbl-modern tbody th,
+.tbl-modern tbody td {
+    padding: 12px 18px;
+    border-bottom: 1px solid #eef0f3;
+    vertical-align: middle;
+    font-weight: 400;
+    color: #1f2937;
+    background: transparent;
+}
+
+.tbl-modern tbody tr {
+    background: #fff;
+    transition: background .15s ease;
+}
+
+.tbl-modern tbody tr:last-child>th,
+.tbl-modern tbody tr:last-child>td {
+    border-bottom: 0;
+}
+
+.tbl-modern tbody tr:hover {
+    background: #fff7f3;
+}
+
+/* Kolom nomor */
+.tbl-modern .tbl-no {
+    width: 56px;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Badge tahun */
+.tbl-tahun {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #eef4fb;
+    color: #0b3a6e;
+    font-weight: 700;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Tombol aksi (unduh / buka) */
+.tbl-aksi {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none !important;
+    border: 1px solid transparent;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.tbl-aksi svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+}
+
+.tbl-aksi.unduh {
+    background: #ff4400;
+    color: #fff !important;
+}
+
+.tbl-aksi.unduh:hover {
+    background: #d63a00;
+    transform: translateY(-1px);
+}
+
+.tbl-aksi.buka {
+    background: #fff;
+    color: #ff4400 !important;
+    border-color: #ffc9b3;
+}
+
+.tbl-aksi.buka:hover {
+    background: #fff1ea;
+    border-color: #ff4400;
+}
+
+/* Label kosong */
+.tbl-kosong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tbl-kosong::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #cbd5e1;
+}
+
+/* Sel rata tengah tetap rata tengah */
+.tbl-modern .text-center {
+    text-align: center;
+}
+
+/* ---------- Tampilan kartu di HP (tabel biasa, bukan DataTables) ---------- */
+@media (max-width: 640px) {
+    .tbl-bungkus {
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+        background: transparent;
+    }
+
+    table.tbl-modern:not(.dataTable),
+    table.tbl-modern:not(.dataTable) tbody,
+    table.tbl-modern:not(.dataTable) tr,
+    table.tbl-modern:not(.dataTable) th,
+    table.tbl-modern:not(.dataTable) td {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    table.tbl-modern:not(.dataTable) {
+        background: transparent;
+    }
+
+    table.tbl-modern:not(.dataTable) thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    table.tbl-modern:not(.dataTable) tbody tr {
+        margin-bottom: 12px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, .05);
+    }
+
+    table.tbl-modern:not(.dataTable) tbody th,
+    table.tbl-modern:not(.dataTable) tbody td {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px 12px;
+        padding: 10px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        text-align: right;
+    }
+
+    table.tbl-modern:not(.dataTable) tbody tr>*:last-child {
+        border-bottom: 0;
+    }
+
+    table.tbl-modern:not(.dataTable) [data-label]::before {
+        content: attr(data-label);
+        flex: 1 1 90px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: #94a3b8;
+    }
+
+    table.tbl-modern:not(.dataTable) .tbl-no {
+        width: 100%;
+    }
+
+    /* Kolom pertama (tahun / nomor) menjadi kepala kartu */
+    table.tbl-modern:not(.dataTable) tbody tr>*:first-child {
+        justify-content: flex-start;
+        background: #f8fafc;
+    }
+
+    table.tbl-modern:not(.dataTable) tbody tr>*:first-child::before {
+        content: none;
+    }
+
+    table.tbl-modern:not(.dataTable) tbody tr>.tbl-no:first-child::before {
+        content: "No. ";
+        flex: none;
+    }
+
+    /* baris "Data tidak tersedia" */
+    table.tbl-modern:not(.dataTable) [colspan] {
+        justify-content: center;
+        text-align: center;
+    }
+
+    table.tbl-modern:not(.dataTable) [colspan]::before {
+        content: none;
+    }
+}
+
+/* ==========================================================================
+   DataTables (halaman PPID)
+   ========================================================================== */
+.dataTables_wrapper {
+    font-size: 14px;
+    color: #475569;
+}
+
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    margin-bottom: 16px;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    min-width: 260px;
+    margin-left: 0 !important;
+    padding: 9px 14px 9px 38px !important;
+    border: 1px solid #d5dbe3 !important;
+    border-radius: 10px !important;
+    background: #fff url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center !important;
+    font-size: 14px;
+    outline: none;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus,
+.dataTables_wrapper .dataTables_length select:focus {
+    border-color: #ff4400 !important;
+    box-shadow: 0 0 0 3px rgba(255, 68, 0, .15);
+}
+
+.dataTables_wrapper .dataTables_length select {
+    margin: 0 6px;
+    padding: 6px 28px 6px 10px !important;
+    border: 1px solid #d5dbe3 !important;
+    border-radius: 9px !important;
+    background-color: #fff;
+}
+
+.dataTables_wrapper .dataTables_info {
+    padding-top: 18px !important;
+    color: #64748b;
+}
+
+.dataTables_wrapper .dataTables_paginate {
+    padding-top: 14px !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    min-width: 36px;
+    margin: 0 2px !important;
+    padding: 6px 12px !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 9px !important;
+    background: #fff !important;
+    color: #334155 !important;
+    font-weight: 600;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    border-color: #ff4400 !important;
+    background: #fff1ea !important;
+    color: #ff4400 !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current,
+.dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+    border-color: #ff4400 !important;
+    background: #ff4400 !important;
+    color: #fff !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled,
+.dataTables_wrapper .dataTables_paginate .paginate_button.disabled:hover {
+    opacity: .45;
+    border-color: #e5e7eb !important;
+    background: #fff !important;
+    color: #94a3b8 !important;
+}
+
+table.dataTable.tbl-modern {
+    border: 1px solid #e5e7eb !important;
+    border-radius: 14px;
+    overflow: hidden;
+    margin: 0 !important;
+}
+
+table.dataTable.tbl-modern thead th {
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+table.dataTable.tbl-modern.stripe tbody tr.odd,
+table.dataTable.tbl-modern.display tbody tr.odd {
+    background: #fbfcfe;
+}
+
+table.dataTable.tbl-modern.hover tbody tr:hover {
+    background: #fff7f3 !important;
+}
+
+table.dataTable.no-footer {
+    border-bottom: 1px solid #e5e7eb !important;
+}
+
+/* Ikon urut: CSS (bukan gambar dari CDN yang diblokir Content-Security-Policy) */
+table.dataTable thead .sorting,
+table.dataTable thead .sorting_asc,
+table.dataTable thead .sorting_desc,
+table.dataTable thead .sorting_asc_disabled,
+table.dataTable thead .sorting_desc_disabled {
+    background-image: none !important;
+    position: relative;
+    padding-right: 30px !important;
+}
+
+table.dataTable thead .sorting::after,
+table.dataTable thead .sorting_asc::after,
+table.dataTable thead .sorting_desc::after {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    line-height: 1;
+}
+
+table.dataTable thead .sorting::after {
+    content: "\2195";
+    color: #cbd5e1;
+}
+
+table.dataTable thead .sorting_asc::after {
+    content: "\2191";
+    color: #ff4400;
+}
+
+table.dataTable thead .sorting_desc::after {
+    content: "\2193";
+    color: #ff4400;
+}
+
+/* Tombol "+" baris responsive */
+table.dataTable.dtr-inline.collapsed>tbody>tr[role="row"]>td:first-child::before,
+table.dataTable.dtr-inline.collapsed>tbody>tr[role="row"]>th:first-child::before {
+    background-color: #ff4400 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    font-family: inherit !important;
+    line-height: 16px !important;
+    top: 50% !important;
+    transform: translateY(-50%);
+}
+
+table.dataTable.dtr-inline.collapsed>tbody>tr.parent>td:first-child::before,
+table.dataTable.dtr-inline.collapsed>tbody>tr.parent>th:first-child::before {
+    background-color: #64748b !important;
+}
+
+table.dataTable>tbody>tr.child ul.dtr-details>li {
+    padding: 10px 0 !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+}
+
+table.dataTable>tbody>tr.child span.dtr-title {
+    min-width: 90px !important;
+    font-size: 12px;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+
+@media (max-width: 640px) {
+
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter,
+    .dataTables_wrapper .dataTables_info,
+    .dataTables_wrapper .dataTables_paginate {
+        float: none !important;
+        text-align: left !important;
+    }
+
+    .dataTables_wrapper .dataTables_filter input {
+        min-width: 0;
+        width: 100%;
+    }
+
+    .dataTables_wrapper .dataTables_filter label {
+        display: block;
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tbl-modern tbody tr,
+    .tbl-aksi {
+        transition: none;
+    }
+}

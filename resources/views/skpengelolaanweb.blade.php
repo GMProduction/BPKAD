@@ -8,14 +8,14 @@
                 <a class="font-bold text-white">SK Pengelola Website BPKAD Surakarta</a>
             </div>
         </div>
-        <img class="background-image" src="{{ asset('assets/local/skweb.png') }}" alt="Background" />
+        <img class="background-image" src="{{ asset('assets/local/skweb.png') }}" alt="" />
     </div>
 
 
 
 
     <section class="visi-misi-section">
-        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="Aspirasi Image" />
+        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="" />
 
         <div class="container">
             <div class="visi-misi-wrapper">
@@ -27,12 +27,15 @@
                     <div class="card-visimisi first">
                         <div class="card-header">SK Pengelola Website </div>
                         <div class="card-body">
-                            <div class="w-full text-center">
-                                <a id="aImage" target="_blank">
-                                    <iframe style="height: 80vh" {{-- src dibawah diganti url dari inputan --}} src="{{ $data ? $data->url : '' }}"
-                                        class="  object-cover w-[80%]  mx-auto " allow="autoplay"></iframe>
-                                </a>
-                            </div>
+                            @if ($data && $data->url)
+                                <div class="sk-wadah mx-auto" style="width: min(100%, 80%); --sk-tinggi: 80vh"
+                                    data-sk-label="Memuat dokumen SK Pengelola Website...">
+                                    <iframe title="Dokumen SK Pengelola Website" src="{{ $data->url }}" style="height: 80vh; width: 100%; border: 0"
+                                        allow="autoplay"></iframe>
+                                </div>
+                            @else
+                                <p class="sk-kosong">Dokumen SK Pengelola Website belum tersedia.</p>
+                            @endif
                         </div>
                     </div>
                 </div>

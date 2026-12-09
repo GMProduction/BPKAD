@@ -8,5 +8,5 @@ use Illuminate\Database\Eloquent\Model;
 class Visit extends Model
 {
     use HasFactory;
-    protected $fillable = ['ip_address', 'visit_date'];
+    protected $fillable = ['page', 'ip_address'];
 }

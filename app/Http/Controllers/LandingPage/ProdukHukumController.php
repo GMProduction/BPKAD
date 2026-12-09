@@ -3,47 +3,22 @@
 
 namespace App\Http\Controllers\LandingPage;
 
-
-use App\Helper\CustomController;
+use App\Http\Controllers\Controller;
 use App\Models\MayorLawProduct;
 use App\Models\RegionLawProduct;
+use Illuminate\Contracts\View\View;
 
-class ProdukHukumController extends CustomController
+class ProdukHukumController extends Controller
 {
-    public function __construct()
+    public function regionPage(): View
     {
-        parent::__construct();
+        $regions = RegionLawProduct::orderBy('created_at', 'DESC')->get();
+        return view('produkhukumperda', compact('regions'));
     }
 
-    public function regionPage()
+    public function mayorPage(): View
     {
-        $regions = RegionLawProduct::with([])
-            ->orderBy('created_at', 'DESC')
-            ->get();
-        return view('produkhukumperda')->with([
-            'regions' => $regions,
-        ]);
-    }
-
-    public function mayorPage()
-    {
-        $mayors = MayorLawProduct::with([])
-            ->orderBy('created_at', 'DESC')
-            ->get();
-        return view('produkhukumperwali')->with([
-            'mayors' => $mayors
-        ]);
-    }
-
-    public function destroyPerda($id)
-    {
-        RegionLawProduct::findOrFail($id)->delete();
-        return response()->json(['message' => 'Berhasil dihapus']);
-    }
-
-    public function destroyPerwali($id)
-    {
-        MayorLawProduct::findOrFail($id)->delete();
-        return response()->json(['message' => 'Berhasil dihapus']);
+        $mayors = MayorLawProduct::orderBy('created_at', 'DESC')->get();
+        return view('produkhukumperwali', compact('mayors'));
     }
 }

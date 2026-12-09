@@ -8,13 +8,13 @@
                 <a>Profil BPKAD Surakarta</a>
             </div>
         </div>
-        <img class="background-image" src="{{ asset('assets/local/visimisi.png') }}" alt="Background"
+        <img class="background-image" src="{{ asset('assets/local/visimisi.png') }}" alt=""
             style="object-position: center top;" />
     </div>
 
 
     <section class="visi-misi-section">
-        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="Aspirasi Image" />
+        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="" />
 
         <div class="container">
             <div class="visi-misi-wrapper">

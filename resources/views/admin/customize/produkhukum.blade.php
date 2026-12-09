@@ -1,551 +1,798 @@
-@extends('admin.customize.base')
+@extends('admin.base')
+
+@section('title', 'Kustomisasi Produk Hukum')
+
 @section('css')
-    <!--Regular Datatables CSS-->
-    <link href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.2/datatables.min.css" rel="stylesheet"
+        integrity="sha384-oy6ZmHnH9nTuDaccEOUPX5BSJbGKwDpz3u3XiFJBdNXDpAAZh28v/4zfMCU7o63p" crossorigin="anonymous">
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .prh-nav-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--adm-garis);
+            background: #fafafa;
+            overflow-x: auto;
+        }
+
+        .prh-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--adm-teks-2);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .prh-tab-btn:hover {
+            color: var(--adm-teks);
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .prh-tab-btn.aktif {
+            color: var(--adm-aksen);
+            background: var(--adm-aksen-lembut);
+            border-color: rgba(255, 68, 0, 0.2);
+            font-weight: 600;
+        }
+
+        .prh-tab-btn .badge-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            font-size: 11px;
+            font-weight: 600;
+            border-radius: 10px;
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .prh-tab-btn.aktif .badge-count {
+            background: var(--adm-aksen);
+            color: #fff;
+        }
+
+        .prh-pane {
+            display: none;
+            padding: 20px;
+        }
+
+        .prh-pane.aktif {
+            display: block;
+        }
+
+        .prh-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .prh-section-info h4 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 0 0 4px 0;
+            color: var(--adm-teks);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .prh-section-info p {
+            font-size: 13px;
+            color: var(--adm-teks-2);
+            margin: 0;
+        }
+
+        .prh-nama-dokumen {
+            font-weight: 600;
+            color: var(--adm-teks);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .prh-meta {
+            font-size: 12px;
+            color: var(--adm-teks-2);
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .prh-nav-tabs {
+                padding: 10px 12px;
+            }
+
+            .prh-pane {
+                padding: 15px 12px;
+            }
+
+            .prh-section-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .prh-section-header .d-flex {
+                flex-direction: column;
+            }
+
+            .prh-section-header .d-flex .adm-tombol {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
 @endsection
 
-@section('content-customize')
-    @if (\Illuminate\Support\Facades\Session::has('success'))
-        <script>
-            Swal.fire({
-                icon: "success",
-                text: "{{ \Illuminate\Support\Facades\Session::get('success') }}"
-            })
-        </script>
-    @endif
-    @if (\Illuminate\Support\Facades\Session::has('failed'))
-        <script>
-            Swal.fire({
-                icon: "error",
-                text: "{{ \Illuminate\Support\Facades\Session::get('failed') }}"
-            })
-        </script>
-    @endif
+@section('content')
+    <div class="adm-halaman">
+        @include('admin.informasi.partials.notifikasi')
 
-    @if ($errors->any())
-        <script>
-            @if ($errors->has('file-edit'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('file-edit') }}"
-                })
-            @endif
-            @if ($errors->has('e-link-edit'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('e-link-edit') }}"
-                })
-            @endif
+        <x-admin.pengingat-halaman />
 
-            @if ($errors->has('link'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('link') }}"
-                })
-            @endif
-            @if ($errors->has('file'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('file') }}"
-                })
-            @endif
-        </script>
-    @endif
-    <div class="panel-container">
+        <x-admin.panel judul="Produk Hukum BPKAD" ikon="gavel"
+            deskripsi="Kelola peraturan daerah (PERDA) dan peraturan walikota (PERWALI) yang dipublikasikan di website BPKAD Kota Surakarta."
+            tanpa-jarak>
 
-
-        <div class="card border mb-4">
-            <div class="card-header pb-0">
-                <ul class="nav nav-underline" id="produkHukumTab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="perda-tab" data-bs-toggle="tab" data-bs-target="#perda"
-                            type="button" role="tab" aria-controls="perda" aria-selected="true" onclick="setTabs(1)">
-                            Perda
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="perwali-tab" data-bs-toggle="tab" data-bs-target="#perwali"
-                            type="button" role="tab" aria-controls="perwali" aria-selected="false"
-                            onclick="setTabs(2)">
-                            Perwali
-                        </button>
-                    </li>
-                </ul>
+            {{-- Tab Navigasi --}}
+            <div class="prh-nav-tabs" role="tablist">
+                <button type="button" class="prh-tab-btn aktif" id="tab-btn-perda" data-tab="perda" role="tab"
+                    aria-selected="true" aria-controls="panel-perda">
+                    <span class="material-symbols-outlined" style="font-size:18px;">account_balance</span>
+                    <span>Peraturan Daerah (PERDA)</span>
+                    <span class="badge-count" id="count-perda">{{ count($regions) }}</span>
+                </button>
+                <button type="button" class="prh-tab-btn" id="tab-btn-perwali" data-tab="perwali" role="tab"
+                    aria-selected="false" aria-controls="panel-perwali">
+                    <span class="material-symbols-outlined" style="font-size:18px;">policy</span>
+                    <span>Peraturan Walikota (PERWALI)</span>
+                    <span class="badge-count" id="count-perwali">{{ count($mayors) }}</span>
+                </button>
             </div>
 
-            <div class="card-body tab-content" id="produkHukumTabContent">
-                <!-- PERDA -->
-                <div class="tab-pane fade show active" id="perda" role="tabpanel" aria-labelledby="perda-tab">
-                    <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-                        <div>Produk Hukum Perda</div>
+            {{-- ======================================================== --}}
+            {{-- TAB 1: PERATURAN DAERAH (PERDA)                          --}}
+            {{-- ======================================================== --}}
+            <div class="prh-pane aktif" id="panel-perda" role="tabpanel" aria-labelledby="tab-btn-perda">
+                <div class="prh-section-header">
+                    <div class="prh-section-info">
+                        <h4>
+                            <span class="material-symbols-outlined text-primary">account_balance</span>
+                            Daftar Peraturan Daerah (PERDA)
+                        </h4>
+                        <p>Dokumen PERDA yang dapat diakses publik pada menu Produk Hukum > Perda.</p>
                     </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="mb-0 fw-semibold">PERDA</h6>
-                        <button id="openModalRegion" type="button" class="bt-primary" data-bs-toggle="modal"
-                            data-bs-target="#modalTambahPerda">
-                            <span class="material-symbols-outlined me-2">add</span>Tambah PERDA
-                        </button>
+                    <div class="d-flex gap-2">
+                        <x-admin.tombol varian="garis" ikon="open_in_new" href="{{ route('produkhukumperda') }}" target="_blank"
+                            rel="noopener">
+                            Lihat di Website
+                        </x-admin.tombol>
+                        <x-admin.tombol varian="utama" ikon="add" type="button" class="btn-tambah-hukum" data-category="region">
+                            Tambah PERDA
+                        </x-admin.tombol>
                     </div>
+                </div>
 
-                    <div class="table-responsive shadow-sm">
-                        <table class="table table-bordered table-hover align-middle">
-                            <thead class="table-light">
+                <div class="table-responsive">
+                    <table class="table align-middle adm-tabel w-100" id="table-perda">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;" class="text-center">#</th>
+                                <th>Nama Peraturan Daerah</th>
+                                <th style="width: 200px;">Jenis & Tautan Dokumen</th>
+                                <th style="width: 110px;" class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($regions as $index => $item)
                                 <tr>
-                                    <th>#</th>
-                                    <th>Nama</th>
-                                    <th>Link</th>
-                                    <th class="text-center"><span class="sr-only">Ubah</span></th>
+                                    <td class="text-center text-muted small">{{ $index + 1 }}</td>
+                                    <td>
+                                        <div class="prh-nama-dokumen">{{ $item->name }}</div>
+                                        <div class="prh-meta">
+                                            <span>
+                                                <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">calendar_today</span>
+                                                {{ $item->created_at ? $item->created_at->format('d M Y') : '-' }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if ((int) $item->type === 1)
+                                            @if (!empty($item->link))
+                                                <a href="{{ $item->link }}" target="_blank" rel="noopener"
+                                                    class="adm-lencana adm-lencana--biru text-decoration-none" title="Buka tautan di tab baru">
+                                                    <span class="material-symbols-outlined" style="font-size:15px;margin-right:3px;">link</span>
+                                                    Tautan URL
+                                                    <span class="material-symbols-outlined" style="font-size:13px;margin-left:2px;">open_in_new</span>
+                                                </a>
+                                            @else
+                                                <span class="adm-lencana adm-lencana--abu">Tautan Kosong</span>
+                                            @endif
+                                        @else
+                                            @if (!empty($item->link))
+                                                <a href="{{ asset($item->link) }}" target="_blank" rel="noopener"
+                                                    class="adm-lencana adm-lencana--hijau text-decoration-none" title="Unduh/Lihat berkas">
+                                                    <span class="material-symbols-outlined" style="font-size:15px;margin-right:3px;">description</span>
+                                                    Berkas Dokumen
+                                                    <span class="material-symbols-outlined" style="font-size:13px;margin-left:2px;">download</span>
+                                                </a>
+                                            @else
+                                                <span class="adm-lencana adm-lencana--abu">Berkas Kosong</span>
+                                            @endif
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1">
+                                            <button type="button" class="adm-tombol adm-tombol--hantu adm-tombol--kecil adm-tombol--ikon btn-edit-hukum"
+                                                data-id="{{ $item->id }}" data-category="region" data-name="{{ $item->name }}"
+                                                data-content-type="{{ (int) $item->type === 2 ? 'file' : 'link' }}"
+                                                data-url="{{ (int) $item->type === 1 ? $item->link : '' }}"
+                                                data-file="{{ (int) $item->type === 2 ? $item->link : '' }}"
+                                                title="Ubah data PERDA">
+                                                <span class="material-symbols-outlined">edit</span>
+                                            </button>
+                                            <button type="button" class="adm-tombol adm-tombol--hantu-bahaya adm-tombol--kecil adm-tombol--ikon btn-drop-perda"
+                                                data-id="{{ $item->id }}" data-name="{{ $item->name }}" title="Hapus PERDA">
+                                                <span class="material-symbols-outlined">delete</span>
+                                            </button>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($regions as $region)
-                                    <tr>
-                                        <td>{{ $loop->index + 1 }}</td>
-                                        <td>{{ $region->name }}</td>
-                                        <td><a href="{{ $region->link }}" target="_blank">Download</a></td>
-                                        <td class="text-center actionButtonContainer"><a class="sr-only deletebutton"
-                                                onclick="deleteRegion({{ $region->id }})">Hapus</a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- PERWALI -->
-                <div class="tab-pane fade" id="perwali" role="tabpanel" aria-labelledby="perwali-tab">
-                    <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-                        <div>Produk Hukum Perwali</div>
-                    </div>
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h6 class="mb-0 fw-semibold">PERWALI</h6>
-                        <button id="openModalMayor" type="button" class="bt-primary" data-bs-toggle="modal"
-                            data-bs-target="#modalTambahPerwali">
-                            <span class="material-symbols-outlined me-2">add</span>Tambah
-                            PERWALI
-                        </button>
-                    </div>
-
-                    <div class="table-responsive shadow-sm">
-                        <table class="table table-bordered table-hover align-middle">
-                            <thead class="table-light">
+                            @empty
                                 <tr>
-                                    <th>#</th>
-                                    <th>Nama</th>
-                                    <th>Link</th>
-                                    <th class="text-center"><span class="sr-only">Ubah</span>
-                                    </th>
+                                    <td colspan="4" class="text-center py-4">
+                                        <div class="adm-kosong my-2">
+                                            <span class="material-symbols-outlined text-muted" style="font-size:36px;">gavel</span>
+                                            <p class="text-muted fw-semibold mt-1 mb-0">Belum ada data Peraturan Daerah (PERDA).</p>
+                                            <small class="text-muted">Klik tombol "Tambah PERDA" di atas untuk menambahkan peraturan daerah.</small>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($mayors as $mayor)
-                                    <tr>
-                                        <td>{{ $loop->index + 1 }}</td>
-                                        <td>{{ $mayor->name }}</td>
-                                        <td><a href="{{ $mayor->link }}" target="_blank">Download</a></td>
-                                        <td class="text-center actionButtonContainer">
-                                            <a class="sr-only deletebutton"
-                                                onclick="deleteMayor({{ $mayor->id }})">Hapus</a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
 
-
-
-        <!-- ============ Modal Tambah PERDA ============ -->
-        <div class="modal fade" id="modalTambahPerda" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-
-                    <div class="modal-header">
-                        <h5 class="modal-title">Tambah Data Produk Hukum PERDA</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            {{-- ======================================================== --}}
+            {{-- TAB 2: PERATURAN WALIKOTA (PERWALI)                      --}}
+            {{-- ======================================================== --}}
+            <div class="prh-pane" id="panel-perwali" role="tabpanel" aria-labelledby="tab-btn-perwali">
+                <div class="prh-section-header">
+                    <div class="prh-section-info">
+                        <h4>
+                            <span class="material-symbols-outlined text-primary">policy</span>
+                            Daftar Peraturan Walikota (PERWALI)
+                        </h4>
+                        <p>Dokumen PERWALI yang dapat diakses publik pada menu Produk Hukum > Perwali.</p>
                     </div>
+                    <div class="d-flex gap-2">
+                        <x-admin.tombol varian="garis" ikon="open_in_new" href="{{ route('produkhukumperwali') }}" target="_blank"
+                            rel="noopener">
+                            Lihat di Website
+                        </x-admin.tombol>
+                        <x-admin.tombol varian="utama" ikon="add" type="button" class="btn-tambah-hukum" data-category="mayor">
+                            Tambah PERWALI
+                        </x-admin.tombol>
+                    </div>
+                </div>
 
-                    <form id="form-perda" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <input type="hidden" name="type" value="region">
-                        <input type="hidden" id="id" name="id">
-                        <input type="hidden" id="type_file" name="type_file">
-                        <input type="hidden" name="service_type" value="2">
-
-                        <div class="modal-body">
-                            <!-- Nama PERDA -->
-                            <div class="mb-3">
-                                <label for="nama-perda" class="form-label">PERDA</label>
-                                <input type="text" id="nama-perda" name="name" class="form-control"
-                                    placeholder="Masukan Perda" required>
-                            </div>
-
-                            <!-- Pilihan Konten -->
-                            <p class="small mb-2">Konten / Isi</p>
-                            <div class="border rounded p-3">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <input class="btn-check" type="radio" name="tr-konten" id="tr-link"
-                                            value="tr-link" checked onclick="switchtambahKonten()">
-                                        <label class="btn btn-outline-secondary w-100" for="tr-link">
-                                            <strong>Link</strong><br><small>Konten menggunakan link</small>
-                                        </label>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <input class="btn-check" type="radio" name="tr-konten" id="tr-file"
-                                            value="tr-file" onclick="switchtambahKonten()">
-                                        <label class="btn btn-outline-secondary w-100" for="tr-file">
-                                            <strong>File</strong><br><small>Konten dengan file (max 2 MB)</small>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <!-- Link -->
-                                <div class="mt-4" id="div-tambahlink">
-                                    <label for="link-url" class="form-label">Link</label>
-                                    <input type="text" id="link-url" name="url" class="form-control"
-                                        placeholder="Masukan Link">
-                                </div>
-
-                                <!-- File -->
-                                <div class="mt-4 d-none" id="div-tambahfile">
-                                    <label for="upload-file-perda" class="form-label">Upload file</label>
-                                    <input class="form-control" id="upload-file-perda" type="file" name="file"
-                                        accept="application/pdf">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="modal-footer">
-                            <button type="button" id="btn-submit-perda" class="bt-primary">
-                                <span class="material-symbols-outlined me-1">save</span> Simpan Informasi
-                            </button>
-                        </div>
-                    </form>
+                <div class="table-responsive">
+                    <table class="table align-middle adm-tabel w-100" id="table-perwali">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;" class="text-center">#</th>
+                                <th>Nama Peraturan Walikota</th>
+                                <th style="width: 200px;">Jenis & Tautan Dokumen</th>
+                                <th style="width: 110px;" class="text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($mayors as $index => $item)
+                                <tr>
+                                    <td class="text-center text-muted small">{{ $index + 1 }}</td>
+                                    <td>
+                                        <div class="prh-nama-dokumen">{{ $item->name }}</div>
+                                        <div class="prh-meta">
+                                            <span>
+                                                <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;">calendar_today</span>
+                                                {{ $item->created_at ? $item->created_at->format('d M Y') : '-' }}
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        @if ((int) $item->type === 1)
+                                            @if (!empty($item->link))
+                                                <a href="{{ $item->link }}" target="_blank" rel="noopener"
+                                                    class="adm-lencana adm-lencana--biru text-decoration-none" title="Buka tautan di tab baru">
+                                                    <span class="material-symbols-outlined" style="font-size:15px;margin-right:3px;">link</span>
+                                                    Tautan URL
+                                                    <span class="material-symbols-outlined" style="font-size:13px;margin-left:2px;">open_in_new</span>
+                                                </a>
+                                            @else
+                                                <span class="adm-lencana adm-lencana--abu">Tautan Kosong</span>
+                                            @endif
+                                        @else
+                                            @if (!empty($item->link))
+                                                <a href="{{ asset($item->link) }}" target="_blank" rel="noopener"
+                                                    class="adm-lencana adm-lencana--hijau text-decoration-none" title="Unduh/Lihat berkas">
+                                                    <span class="material-symbols-outlined" style="font-size:15px;margin-right:3px;">description</span>
+                                                    Berkas Dokumen
+                                                    <span class="material-symbols-outlined" style="font-size:13px;margin-left:2px;">download</span>
+                                                </a>
+                                            @else
+                                                <span class="adm-lencana adm-lencana--abu">Berkas Kosong</span>
+                                            @endif
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-inline-flex gap-1">
+                                            <button type="button" class="adm-tombol adm-tombol--hantu adm-tombol--kecil adm-tombol--ikon btn-edit-hukum"
+                                                data-id="{{ $item->id }}" data-category="mayor" data-name="{{ $item->name }}"
+                                                data-content-type="{{ (int) $item->type === 2 ? 'file' : 'link' }}"
+                                                data-url="{{ (int) $item->type === 1 ? $item->link : '' }}"
+                                                data-file="{{ (int) $item->type === 2 ? $item->link : '' }}"
+                                                title="Ubah data PERWALI">
+                                                <span class="material-symbols-outlined">edit</span>
+                                            </button>
+                                            <button type="button" class="adm-tombol adm-tombol--hantu-bahaya adm-tombol--kecil adm-tombol--ikon btn-drop-perwali"
+                                                data-id="{{ $item->id }}" data-name="{{ $item->name }}" title="Hapus PERWALI">
+                                                <span class="material-symbols-outlined">delete</span>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center py-4">
+                                        <div class="adm-kosong my-2">
+                                            <span class="material-symbols-outlined text-muted" style="font-size:36px;">policy</span>
+                                            <p class="text-muted fw-semibold mt-1 mb-0">Belum ada data Peraturan Walikota (PERWALI).</p>
+                                            <small class="text-muted">Klik tombol "Tambah PERWALI" di atas untuk menambahkan peraturan walikota.</small>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
                 </div>
             </div>
-        </div>
-        <!-- /Modal Tambah PERDA -->
 
+        </x-admin.panel>
+    </div>
 
-        <!-- ============ Modal Tambah PERWALI ============ -->
-        <div class="modal fade" id="modalTambahPerwali" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-
-                    <div class="modal-header">
-                        <h5 class="modal-title">Tambah Data Produk Hukum PERWALI</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-
-                    <form id="form-wali" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <input type="hidden" name="type" value="mayor">
-                        <input type="hidden" id="id" name="id">
-                        <input type="hidden" id="type_fileperwali" name="type_fileperwali">
-                        <input type="hidden" name="service_type" value="2">
-
-                        <div class="modal-body">
-                            <!-- Nama PERWALI -->
-                            <div class="mb-3">
-                                <label for="nama-perwali" class="form-label">PERWALI</label>
-                                <input type="text" id="nama-perwali" name="name" class="form-control"
-                                    placeholder="Masukan Nama Perwali" required>
-                            </div>
-
-                            <!-- Pilihan Konten -->
-                            <p class="small mb-2">Konten / Isi</p>
-                            <div class="border rounded p-3">
-                                <div class="row g-3">
-                                    <div class="col-md-6">
-                                        <input class="btn-check" type="radio" id="tr-linkperwali"
-                                            name="tr-kontenperwali" value="tr-linkperwali" checked
-                                            onclick="switchtambahKontenperwali()">
-                                        <label class="btn btn-outline-secondary w-100" for="tr-linkperwali">
-                                            <strong>Link</strong><br><small>Konten menggunakan link</small>
-                                        </label>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <input class="btn-check" type="radio" id="tr-fileperwali"
-                                            name="tr-kontenperwali" value="tr-fileperwali"
-                                            onclick="switchtambahKontenperwali()">
-                                        <label class="btn btn-outline-secondary w-100" for="tr-fileperwali">
-                                            <strong>File</strong><br><small>Konten dengan file (max 2 MB)</small>
-                                        </label>
-                                    </div>
-                                </div>
-
-                                <!-- Link -->
-                                <div class="mt-4" id="div-tambahlinkperwali">
-                                    <label for="link-url-perwali" class="form-label">Link</label>
-                                    <input type="text" id="link-url-perwali" name="url" class="form-control"
-                                        placeholder="Masukan Link">
-                                </div>
-
-                                <!-- File -->
-                                <div class="mt-4 d-none" id="div-tambahfileperwali">
-                                    <label for="upload-file-perwali" class="form-label">Upload file</label>
-                                    <input class="form-control" id="upload-file-perwali" type="file" name="file"
-                                        accept="application/pdf">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="modal-footer">
-                            <button type="button" id="btn-submit-mayor" class="bt-primary">
-                                <span class="material-symbols-outlined me-1">save</span> Simpan Informasi
-                            </button>
-                        </div>
-                    </form>
+    {{-- ======================================================== --}}
+    {{-- MODAL FORM TAMBAH / UBAH PRODUK HUKUM                    --}}
+    {{-- ======================================================== --}}
+    <div class="modal fade adm-modal" id="modalFormHukum" tabindex="-1" aria-labelledby="modalFormHukumJudul" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalFormHukumJudul">Tambah Data Produk Hukum</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
+                <form id="formHukum" method="POST" action="{{ route('customize.produkhukum.store') }}" enctype="multipart/form-data">
+                    @csrf
+                    <input type="hidden" id="hukum-category" name="category" value="region">
+                    <input type="hidden" id="hukum-id" name="id" value="">
+
+                    <div class="modal-body">
+                        {{-- Kategori Badge --}}
+                        <div class="mb-3 d-flex align-items-center gap-2">
+                            <span class="text-muted small fw-semibold">Kategori:</span>
+                            <span class="adm-lencana adm-lencana--oranye" id="hukum-category-badge">PERDA</span>
+                        </div>
+
+                        {{-- Nama Peraturan --}}
+                        <div class="mb-3">
+                            <label for="hukum-name" class="form-label fw-semibold">Nama / Judul Peraturan <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="hukum-name" name="name" rows="2"
+                                placeholder="Contoh: Peraturan Daerah Kota Surakarta Nomor 5 Tahun 2023 tentang..." required></textarea>
+                            <div class="form-text">Tuliskan nama lengkap peraturan hukum sesuai dokumen resmi.</div>
+                        </div>
+
+                        {{-- Pilihan Konten: Link atau File --}}
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold d-block">Jenis Konten Dokumen <span class="text-danger">*</span></label>
+                            <div class="adm-pilihan">
+                                <input type="radio" name="content_type" id="content-type-link" value="link" checked>
+                                <label for="content-type-link">
+                                    <span class="material-symbols-outlined">link</span>
+                                    Tautan URL
+                                </label>
+
+                                <input type="radio" name="content_type" id="content-type-file" value="file">
+                                <label for="content-type-file">
+                                    <span class="material-symbols-outlined">upload_file</span>
+                                    Unggah Berkas
+                                </label>
+                            </div>
+                        </div>
+
+                        {{-- Form Input Link --}}
+                        <div class="mb-3" id="group-content-link">
+                            <label for="hukum-url" class="form-label fw-semibold">Tautan URL Dokumen <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <span class="material-symbols-outlined text-muted" style="font-size:18px;">link</span>
+                                </span>
+                                <input type="url" class="form-control" id="hukum-url" name="url"
+                                    placeholder="https://jdih.surakarta.go.id/dokumen/..." value="https://">
+                                <button class="btn btn-outline-secondary" type="button" id="btn-test-url" title="Uji buka link di tab baru">
+                                    <span class="material-symbols-outlined" style="font-size:16px;vertical-align:middle;">open_in_new</span> Uji
+                                </button>
+                            </div>
+                            <div class="form-text">Masukkan tautan resmi (misalnya tautan JDIH Kota Surakarta). Wajib diawali http:// atau https://.</div>
+                        </div>
+
+                        {{-- Form Input File --}}
+                        <div class="mb-3" id="group-content-file" hidden>
+                            <label for="hukum-file" class="form-label fw-semibold">Pilih Berkas Dokumen <span class="text-danger" id="file-required-mark">*</span></label>
+                            <input type="file" class="form-control" id="hukum-file" name="file"
+                                accept="application/pdf,image/jpeg,image/png,image/webp">
+                            <div class="form-text">Format didukung: PDF, JPG, PNG, atau WEBP. Maksimal 2 MB.</div>
+
+                            {{-- Info Berkas Saat Edit --}}
+                            <div class="mt-2 p-2 px-3 bg-light rounded border d-none small align-items-center justify-content-between" id="edit-file-info">
+                                <div>
+                                    <span class="material-symbols-outlined text-success" style="font-size:16px;vertical-align:middle;margin-right:4px;">task_alt</span>
+                                    Berkas saat ini: <a href="#" target="_blank" rel="noopener" id="edit-file-link" class="fw-semibold text-primary">Lihat Dokumen</a>
+                                </div>
+                                <span class="text-muted small">Kosongkan jika tidak mengganti berkas.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <x-admin.tombol varian="garis" type="button" data-bs-dismiss="modal">Batal</x-admin.tombol>
+                        <x-admin.tombol varian="utama" ikon="save" type="submit" id="btn-submit-hukum">Simpan</x-admin.tombol>
+                    </div>
+                </form>
             </div>
         </div>
-        <!-- /Modal Tambah PERWALI -->
-
-
-
     </div>
 @endsection
 
 @section('morejs')
     <script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.2/datatables.min.js"
-        integrity="sha384-F5wD4YVHPFcdPbOt91vfXz6ZUTjeWsy4mJlvR4duPvlQdnq704Bh6DxV1BJy3gA2" crossorigin="anonymous">
-    </script>
+        integrity="sha384-F5wD4YVHPFcdPbOt91vfXz6ZUTjeWsy4mJlvR4duPvlQdnq704Bh6DxV1BJy3gA2" crossorigin="anonymous"></script>
 
-    @if (\Illuminate\Support\Facades\Session::has('type'))
-        <script>
-            let type = "{{ \Illuminate\Support\Facades\Session::get('type') }}"
-            let el = document.getElementById(type + '-tab');
-            el.ariaSelected = 'true'
-        </script>
-    @endif
     <script>
-        let tabs = 1;
+        $(function () {
+            const MAKS_FILE_BYTES = 2048 * 1024; // 2 MB
+            const modalFormHukum = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFormHukum'));
 
+            // ========================================================
+            // 1. TAB MANAGEMENT
+            // ========================================================
+            function aktifkanTab(tabId, updateUrl = true) {
+                if (tabId !== 'perwali') {
+                    tabId = 'perda';
+                }
 
-        /* PERDA ------------------------------------------------------------*/
-        function switchtambahKonten() {
-            const isLink = document.querySelector('input[name="tr-konten"]:checked').value === 'tr-link';
-            const divLink = document.getElementById('div-tambahlink');
-            const divFile = document.getElementById('div-tambahfile');
+                $('.prh-tab-btn').removeClass('aktif').attr('aria-selected', 'false');
+                $(`.prh-tab-btn[data-tab="${tabId}"]`).addClass('aktif').attr('aria-selected', 'true');
 
-            //  👇  Bootstrap: pakai .d-none untuk menyembunyikan
-            divLink.classList.toggle('d-none', !isLink);
-            divFile.classList.toggle('d-none', isLink);
+                $('.prh-pane').removeClass('aktif');
+                $(`#panel-${tabId}`).addClass('aktif');
 
-            // 2 = link, 1 = file (sesuai backend lama)
-            $('#type_file').val(isLink ? '2' : '1');
-        }
+                if (updateUrl && history.replaceState) {
+                    const url = new URL(window.location);
+                    url.searchParams.set('tab', tabId);
+                    url.hash = '#' + tabId;
+                    history.replaceState(null, '', url.toString());
+                }
 
-        /* PERWALI ----------------------------------------------------------*/
-        function switchtambahKontenperwali() {
-            const isLink = document.querySelector('input[name="tr-kontenperwali"]:checked').value === 'tr-linkperwali';
-            const divLink = document.getElementById('div-tambahlinkperwali');
-            const divFile = document.getElementById('div-tambahfileperwali');
-
-            divLink.classList.toggle('d-none', !isLink);
-            divFile.classList.toggle('d-none', isLink);
-
-            $('#type_fileperwali').val(isLink ? '2' : '1');
-        }
-
-
-        function setTabsModal(x) {
-            if (x == 1) {
-                document.querySelector('#div-tambahfile').classList.add("hidden");
-                document.querySelector('#div-tambahlink').classList.remove("hidden");
-                $('#type_file').val('2')
-                console.log('aytas')
-            } else {
-                document.querySelector('#div-tambahfile').classList.remove("hidden");
-                document.querySelector('#div-tambahlink').classList.add("hidden");
-                $('#type_file').val('1')
-                console.log('bbbb')
+                if (tabId === 'perwali' && $.fn.DataTable.isDataTable('#table-perwali')) {
+                    $('#table-perwali').DataTable().columns.adjust().responsive?.recalc();
+                } else if (tabId === 'perda' && $.fn.DataTable.isDataTable('#table-perda')) {
+                    $('#table-perda').DataTable().columns.adjust().responsive?.recalc();
+                }
             }
-        }
 
-        function showPreview(event, div = "preview") {
-            if (event.target.files.length > 0) {
-                var src = URL.createObjectURL(event.target.files[0]);
-                var preview = document.getElementById(div);
-                preview.src = src;
-                preview.style.display = "block";
-            }
-        }
-
-        function setTabs(x) {
-            tabs = x;
-            console.log(x);
-            tableRegion.columns.adjust();
-            tableMayor.columns.adjust();
-        }
-
-        function eventSwitchTab() {
-            $('#myTab').on('shown.bs.tab', function(e) {
-                console.log('test')
+            $('.prh-tab-btn').on('click', function () {
+                const tab = $(this).data('tab');
+                aktifkanTab(tab, true);
             });
-        }
 
+            // Baca tab awal
+            const flashTab = @json(session('tab', ''));
+            const urlParams = new URLSearchParams(window.location.search);
+            const queryTab = urlParams.get('tab');
+            const hashTab = window.location.hash.replace('#', '');
+            const initialTab = flashTab || queryTab || hashTab || 'perda';
+            aktifkanTab(initialTab, false);
 
-        function datatableRegion() {
-            tableRegion = $('#table-region').DataTable({
-                processing: true,
-                responsive: true,
-                "aaSorting": [],
-                "order": [],
-                paging: true,
-            })
-        }
+            // ========================================================
+            // 2. DATATABLES INITIALIZATION
+            // ========================================================
+            $('#table-perda').DataTable({
+                language: Object.assign({}, window.ADM_DT_BAHASA, {
+                    searchPlaceholder: 'Cari data PERDA...',
+                    emptyTable: 'Belum ada data Peraturan Daerah (PERDA).'
+                }),
+                layout: window.ADM_DT_TATA,
+                order: [[0, 'asc']]
+            });
 
-        function datatableMayor() {
-            tableMayor = $('#table-mayor').DataTable({
-                processing: true,
-                responsive: true,
-                "aaSorting": [],
-                "order": [],
-                paging: true,
-            })
-        }
+            $('#table-perwali').DataTable({
+                language: Object.assign({}, window.ADM_DT_BAHASA, {
+                    searchPlaceholder: 'Cari data PERWALI...',
+                    emptyTable: 'Belum ada data Peraturan Walikota (PERWALI).'
+                }),
+                layout: window.ADM_DT_TATA,
+                order: [[0, 'asc']]
+            });
 
-        function eventSubmitRegion() {
-            $('#btn-submit-perda').on('click', function(e) {
+            // ========================================================
+            // 3. SWITCH JENIS KONTEN (LINK / FILE)
+            // ========================================================
+            function toggleContentType(type) {
+                if (type === 'file') {
+                    $('#group-content-link').prop('hidden', true);
+                    $('#hukum-url').prop('required', false);
+
+                    $('#group-content-file').prop('hidden', false);
+                    const isEdit = $('#hukum-id').val() !== '';
+                    const hasFile = $('#edit-file-info').hasClass('d-flex');
+                    if (isEdit && hasFile) {
+                        $('#hukum-file').prop('required', false);
+                        $('#file-required-mark').hide();
+                    } else {
+                        $('#hukum-file').prop('required', true);
+                        $('#file-required-mark').show();
+                    }
+                } else {
+                    $('#group-content-file').prop('hidden', true);
+                    $('#hukum-file').prop('required', false);
+
+                    $('#group-content-link').prop('hidden', false);
+                    $('#hukum-url').prop('required', true);
+                }
+            }
+
+            $('input[name="content_type"]').on('change', function () {
+                toggleContentType(this.value);
+            });
+
+            // Tombol uji URL
+            $('#btn-test-url').on('click', function () {
+                const u = $('#hukum-url').val().trim();
+                if (u && (u.startsWith('http://') || u.startsWith('https://'))) {
+                    window.open(u, '_blank', 'noopener,noreferrer');
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Tautan Belum Valid',
+                        text: 'Tautan harus diawali dengan http:// atau https://.'
+                    });
+                }
+            });
+
+            // Validasi ukuran berkas di browser
+            $('#hukum-file').on('change', function () {
+                const file = this.files?.[0];
+                if (file && file.size > MAKS_FILE_BYTES) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Ukuran Berkas Terlalu Besar',
+                        text: 'Ukuran berkas maksimal 2 MB. Berkas yang Anda pilih berukuran ' + (file.size / 1024 / 1024).toFixed(2) + ' MB.'
+                    });
+                    this.value = '';
+                }
+            });
+
+            // ========================================================
+            // 4. MODAL TAMBAH & UBAH
+            // ========================================================
+            // Tambah Baru
+            $(document).on('click', '.btn-tambah-hukum', function () {
+                const category = $(this).data('category') || 'region';
+                const label = category === 'mayor' ? 'PERWALI' : 'PERDA';
+
+                $('#formHukum')[0].reset();
+                $('#hukum-id').val('');
+                $('#hukum-category').val(category);
+                $('#hukum-category-badge').text(label);
+                $('#modalFormHukumJudul').text('Tambah Data Produk Hukum ' + label);
+
+                $('#content-type-link').prop('checked', true);
+                $('#hukum-url').val('https://');
+                $('#edit-file-info').addClass('d-none').removeClass('d-flex');
+
+                toggleContentType('link');
+                modalFormHukum.show();
+            });
+
+            // Ubah Data
+            $(document).on('click', '.btn-edit-hukum', function () {
+                const id = $(this).data('id');
+                const category = $(this).data('category') || 'region';
+                const name = $(this).data('name') || '';
+                const contentType = $(this).data('content-type') || 'link';
+                const url = $(this).data('url') || '';
+                const file = $(this).data('file') || '';
+
+                const label = category === 'mayor' ? 'PERWALI' : 'PERDA';
+
+                $('#formHukum')[0].reset();
+                $('#hukum-id').val(id);
+                $('#hukum-category').val(category);
+                $('#hukum-category-badge').text(label);
+                $('#modalFormHukumJudul').text('Ubah Data Produk Hukum ' + label);
+                $('#hukum-name').val(name);
+
+                if (contentType === 'file') {
+                    $('#content-type-file').prop('checked', true);
+                    if (file) {
+                        $('#edit-file-link').attr('href', file.startsWith('http') ? file : '{{ url('/') }}' + file);
+                        $('#edit-file-info').removeClass('d-none').addClass('d-flex');
+                    } else {
+                        $('#edit-file-info').addClass('d-none').removeClass('d-flex');
+                    }
+                    toggleContentType('file');
+                } else {
+                    $('#content-type-link').prop('checked', true);
+                    $('#hukum-url').val(url || 'https://');
+                    $('#edit-file-info').addClass('d-none').removeClass('d-flex');
+                    toggleContentType('link');
+                }
+
+                modalFormHukum.show();
+            });
+
+            // Submit Form via AJAX
+            $('#formHukum').on('submit', function (e) {
                 e.preventDefault();
-                Swal.fire({
-                    title: 'Konfirmasi',
-                    text: 'Apakah anda yakin ingin menyimpan data?',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Ya'
-                }).then((result) => {
-                    if (result.value) {
-                        // deleteChartHandler(dataChartID);
-                        $('#form-perda').submit();
+                const btn = $('#btn-submit-hukum');
+                btn.prop('disabled', true);
+
+                const formData = new FormData(this);
+
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function (res) {
+                        modalFormHukum.hide();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Berhasil',
+                            text: res.message || 'Data berhasil disimpan.',
+                            timer: 1200,
+                            showConfirmButton: false
+                        }).then(() => {
+                            const cat = $('#hukum-category').val();
+                            window.location.search = '?tab=' + (cat === 'mayor' ? 'perwali' : 'perda');
+                        });
+                    },
+                    error: function (xhr) {
+                        let msg = 'Gagal menyimpan data.';
+                        if (xhr.responseJSON?.message) {
+                            msg = xhr.responseJSON.message;
+                        } else if (xhr.responseJSON?.errors) {
+                            const errs = Object.values(xhr.responseJSON.errors).flat();
+                            msg = errs.join('<br>');
+                        }
+                        Swal.fire({ icon: 'error', title: 'Gagal', html: msg });
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false);
                     }
                 });
-            })
-        }
+            });
 
-        function eventSubmitMayor() {
-            $('#btn-submit-mayor').on('click', function(e) {
-                e.preventDefault();
+            // ========================================================
+            // 5. HAPUS DATA (PERDA & PERWALI)
+            // ========================================================
+            // Hapus PERDA
+            $(document).on('click', '.btn-drop-perda', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
                 Swal.fire({
-                    title: 'Konfirmasi',
-                    text: 'Apakah anda yakin ingin menyimpan data?',
+                    title: 'Hapus Data PERDA?',
+                    html: `Dokumen PERDA <strong>"${name}"</strong> beserta berkas terkait akan dihapus permanen.`,
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonColor: '#3085d6',
-                    cancelButtonColor: '#d33',
-                    confirmButtonText: 'Ya'
-                }).then((result) => {
-                    if (result.value) {
-                        // deleteChartHandler(dataChartID);
-                        $('#form-wali').submit();
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc2626'
+                }).then(res => {
+                    if (res.isConfirmed) {
+                        $.ajax({
+                            url: `/admin/kustomisasi-produkhukum/perda/destroy/${id}`,
+                            type: 'POST',
+                            data: { _token: '{{ csrf_token() }}' },
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            success: function (resp) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Terhapus',
+                                    text: resp.message || 'Data PERDA berhasil dihapus.',
+                                    timer: 1200,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    window.location.search = '?tab=perda';
+                                });
+                            },
+                            error: function (xhr) {
+                                let msg = 'Gagal menghapus data PERDA.';
+                                if (xhr.responseJSON?.message) {
+                                    msg = xhr.responseJSON.message;
+                                }
+                                Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
+                            }
+                        });
                     }
                 });
-            })
-        }
+            });
 
-        $(document).ready(function() {
-            datatableRegion();
-            datatableMayor();
-            eventSwitchTab();
-            eventSubmitRegion();
-            eventSubmitMayor();
+            // Hapus PERWALI
+            $(document).on('click', '.btn-drop-perwali', function () {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+
+                Swal.fire({
+                    title: 'Hapus Data PERWALI?',
+                    html: `Dokumen PERWALI <strong>"${name}"</strong> beserta berkas terkait akan dihapus permanen.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc2626'
+                }).then(res => {
+                    if (res.isConfirmed) {
+                        $.ajax({
+                            url: `/admin/kustomisasi-produkhukum/perwali/destroy/${id}`,
+                            type: 'POST',
+                            data: { _token: '{{ csrf_token() }}' },
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            success: function (resp) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Terhapus',
+                                    text: resp.message || 'Data PERWALI berhasil dihapus.',
+                                    timer: 1200,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    window.location.search = '?tab=perwali';
+                                });
+                            },
+                            error: function (xhr) {
+                                let msg = 'Gagal menghapus data PERWALI.';
+                                if (xhr.responseJSON?.message) {
+                                    msg = xhr.responseJSON.message;
+                                }
+                                Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
+                            }
+                        });
+                    }
+                });
+            });
+
         });
-    </script>
-
-    <script>
-        function deleteRegion(id) {
-            Swal.fire({
-                title: 'Apakah kamu yakin?',
-                text: "Data PERDA ini akan dihapus secara permanen.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/produk-hukum/perda/delete/' + id,
-                        type: 'DELETE',
-                        data: {
-                            _token: '{{ csrf_token() }}'
-                        },
-                        success: function(response) {
-                            Swal.fire({
-                                title: 'Terhapus!',
-                                text: 'Data PERDA berhasil dihapus.',
-                                icon: 'success',
-                                timer: 1500,
-                                showConfirmButton: false
-                            }).then(() => {
-                                location.reload();
-                            });
-                        },
-                        error: function(xhr) {
-                            Swal.fire(
-                                'Gagal!',
-                                'Terjadi kesalahan saat menghapus data.',
-                                'error'
-                            );
-                        }
-                    });
-                }
-            });
-        }
-
-        function deleteMayor(id) {
-            Swal.fire({
-                title: 'Apakah kamu yakin?',
-                text: "Data PERWALI ini akan dihapus secara permanen.",
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonColor: '#d33',
-                cancelButtonColor: '#6c757d',
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $.ajax({
-                        url: '/produk-hukum/perwali/delete/' + id,
-                        type: 'DELETE',
-                        data: {
-                            _token: '{{ csrf_token() }}'
-                        },
-                        success: function(response) {
-                            Swal.fire({
-                                title: 'Terhapus!',
-                                text: 'Data PERWALI berhasil dihapus.',
-                                icon: 'success',
-                                timer: 1500,
-                                showConfirmButton: false
-                            }).then(() => {
-                                location.reload();
-                            });
-                        },
-                        error: function(xhr) {
-                            Swal.fire(
-                                'Gagal!',
-                                'Terjadi kesalahan saat menghapus data.',
-                                'error'
-                            );
-                        }
-                    });
-                }
-            });
-        }
     </script>
 @endsection

@@ -16,8 +16,8 @@
     </x-page-header>
 
     <x-panel-content title="Informasi Serta Merta" cardStyle="margin-bottom: 10px; margin-top: 50px;">
-        <div class="bg-white p-10  w-[95%] mx-auto shadow-md mb-6">
-            <table id="example" class="stripe hover " style="width:100%; padding-top: 1em;  padding-bottom: 1em;">
+        <div class="panel-isi">
+            <table id="example" class="stripe hover tbl-modern" style="width:100%; padding-top: 1em;  padding-bottom: 1em;">
                 <thead>
                     <tr>
                         <th class="text-center" data-priority="1">No</th>

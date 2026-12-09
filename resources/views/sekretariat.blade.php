@@ -28,7 +28,7 @@
                     Badan</a>
             </div>
         </div>
-        <img class="background-image" src="{{ asset('assets/local/skretariat.png') }}" alt="Background" />
+        <img class="background-image" src="{{ asset('assets/local/skretariat.png') }}" alt="" />
     </div>
 
 
@@ -48,16 +48,19 @@
 
             @if ($data && $data->images)
                 <div class="bg-white">
-                    <div class="sm:w-[100%] w-[100%]  mx-auto">
+                    <div class="sm:w-[100%] w-[100%]  mx-auto sk-wadah" style="--sk-tinggi: 420px" data-sk-label="Memuat dokumentasi...">
                         <div class="slider-for dark mb-3">
                             @foreach ($data->images as $d)
                                 <img src="{{ asset($d->image) }}" class="max-h-[500px] cursor-pointer"
+                                    alt="Dokumentasi Sekretariat {{ $loop->iteration }}" tabindex="0" role="button"
+                                    aria-label="Perbesar dokumentasi Sekretariat {{ $loop->iteration }}"
+                                    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showModal('{{ asset($d->image) }}')}"
                                     onclick="showModal('{{ asset($d->image) }}')" />
                             @endforeach
                         </div>
                         <div class="slider-nav">
                             @foreach ($data->images as $d)
-                                <img src="{{ asset($d->image) }}" class="max-h-[150px]" />
+                                <img src="{{ asset($d->image) }}" class="max-h-[150px]" alt="" />
                             @endforeach
                         </div>
                     </div>
@@ -69,14 +72,14 @@
     <!-- The Modal -->
     <div id="modal"
         class="hidden fixed top-0 left-0 z-80 w-screen h-screen bg-black/70 flex justify-center items-center z-50"
-        onclick="closeModal()">
+        onclick="closeModal()" role="dialog" aria-modal="true" aria-label="Gambar diperbesar">
 
         <!-- The close button -->
         <a class="fixed z-90 top-6 right-8 text-white text-5xl font-bold" href="javascript:void(0)"
-            onclick="closeModal()">&times;</a>
+            onclick="closeModal()" role="button" aria-label="Tutup gambar">&times;</a>
 
         <!-- A big image will be displayed here -->
-        <img id="modal-img" class="max-w-[90%] max-h-[90%]  object-cover" />
+        <img id="modal-img" class="max-w-[90%] max-h-[90%]  object-cover" alt="Dokumentasi Sekretariat (diperbesar)" />
     </div>
 @endsection
 

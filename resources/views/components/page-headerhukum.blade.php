@@ -5,5 +5,5 @@
             {!! $slot !!}
         </div>
     </div>
-    <img class="background-image" src="{{ asset('assets/local/produkhukum.png') }}" alt="Background" />
+    <img class="background-image" src="{{ asset('assets/local/produkhukum.png') }}" alt="" />
 </div>

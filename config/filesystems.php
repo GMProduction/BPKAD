@@ -102,7 +102,21 @@ return [
             'driver' => 'local',
             'root' => public_path() . '/assets/public-service',
             'url' => env('APP_URL') . '/public',
-
+        ],
+        'complaint' => [
+            'driver' => 'local',
+            'root' => public_path() . '/assets/complaint',
+            'url' => env('APP_URL') . '/public',
+        ],
+        'regionLaw' => [
+            'driver' => 'local',
+            'root' => public_path() . '/assets/region-law',
+            'url' => env('APP_URL') . '/public',
+        ],
+        'mayorLaw' => [
+            'driver' => 'local',
+            'root' => public_path() . '/assets/mayor-law',
+            'url' => env('APP_URL') . '/public',
         ],
     ],
 

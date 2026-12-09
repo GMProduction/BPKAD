@@ -5,514 +5,271 @@
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endsection
 
+@php
+    $tabNonBerkala = [
+        [
+            'id' => 'sertamerta',
+            'jenis' => 'informasi-serta-merta',
+            'judul' => 'Serta Merta',
+            'ikon' => 'campaign',
+            'tabel' => 'table-data-serta-merta',
+            'data' => $data_serta_merta,
+            'catatan' => 'Informasi yang berkaitan dengan hajat hidup orang banyak dan ketertiban umum serta wajib diumumkan secara serta merta tanpa penundaan.',
+        ],
+        [
+            'id' => 'setiapsaat',
+            'jenis' => 'informasi-setiap-saat',
+            'judul' => 'Setiap Saat',
+            'ikon' => 'schedule',
+            'tabel' => 'table-data-setiap-saat',
+            'data' => $data_setiap_saat,
+            'catatan' => 'Informasi yang harus disediakan Badan Publik dan siap diberikan kepada Pemohon Informasi Publik ketika ada permohonan.',
+        ],
+        [
+            'id' => 'dikecualikan',
+            'jenis' => 'informasi-di-kecualikan',
+            'judul' => 'Dikecualikan',
+            'ikon' => 'lock',
+            'tabel' => 'table-data-di-kecualikan',
+            'data' => $data_dikecualikan,
+            'catatan' => 'Informasi yang tidak dapat diakses Pemohon Informasi Publik sesuai Undang-Undang Nomor 14 Tahun 2008 tentang Keterbukaan Informasi Publik.',
+        ],
+    ];
+@endphp
+
 @section('content')
-    @if (\Illuminate\Support\Facades\Session::has('success'))
-        <script>
-            Swal.fire({
-                icon: "success",
-                text: "{{ \Illuminate\Support\Facades\Session::get('success') }}"
-            })
-        </script>
-    @endif
-    @if (\Illuminate\Support\Facades\Session::has('failed'))
-        <script>
-            Swal.fire({
-                icon: "error",
-                text: "{{ \Illuminate\Support\Facades\Session::get('failed') }}"
-            })
-        </script>
-    @endif
+    @include('admin.informasi.partials.notifikasi')
 
-    @if ($errors->any())
-        <script>
-            @if ($errors->has('file-edit'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('file-edit') }}"
-                })
-            @endif
-            @if ($errors->has('e-link-edit'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('e-link-edit') }}"
-                })
-            @endif
+    <div class="adm-halaman">
+        <x-admin.pengingat-halaman />
 
-            @if ($errors->has('link'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('link') }}"
-                })
-            @endif
-            @if ($errors->has('file'))
-                Swal.fire({
-                    icon: "error",
-                    text: "{{ $errors->first('file') }}"
-                })
-            @endif
-        </script>
-    @endif
+        <ul class="nav adm-tab" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="berkala-tab" data-bs-toggle="tab" data-bs-target="#berkala"
+                    type="button" role="tab" aria-controls="berkala" aria-selected="true">
+                    Berkala <x-admin.lencana warna="abu">{{ $data_berkala->count() }}</x-admin.lencana>
+                </button>
+            </li>
+            @foreach ($tabNonBerkala as $t)
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="{{ $t['id'] }}-tab" data-bs-toggle="tab"
+                        data-bs-target="#{{ $t['id'] }}" type="button" role="tab" aria-controls="{{ $t['id'] }}"
+                        aria-selected="false">
+                        {{ $t['judul'] }} <x-admin.lencana warna="abu">{{ $t['data']->count() }}</x-admin.lencana>
+                    </button>
+                </li>
+            @endforeach
+        </ul>
 
-    <div class="panel-container pb-0">
-        <div class="card  shadow-sm">
-            <!-- Breadcrumb -->
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb bg-transparent p-0 m-0">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Informasi Publik</li>
-                </ol>
-            </nav>
+        <div class="tab-content" id="myTabContent">
+
+            {{-- ===== Berkala ===== --}}
+            <div class="tab-pane fade show active" id="berkala" role="tabpanel" aria-labelledby="berkala-tab">
+                <x-admin.panel judul="Informasi Berkala" ikon="event_repeat" tanpa-jarak
+                    deskripsi="Wajib diperbarui dan diumumkan kepada publik secara berkala, sekurang-kurangnya setiap 6 bulan sekali.">
+                    <table class="adm-tabel">
+                        <thead>
+                            <tr>
+                                <th class="adm-kol-no">#</th>
+                                <th>Kategori</th>
+                                <th>Dokumen</th>
+                                <th>Tahun terbaru</th>
+                                <th class="adm-kol-aksi">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse ($data_berkala as $v)
+                                <tr>
+                                    <td class="adm-kol-no">{{ $loop->iteration }}</td>
+                                    <td>
+                                        <span class="adm-tabel__nama">{{ $v->name }}</span>
+                                        @if (!is_null($v->jumlah_sub))
+                                            <span class="adm-tabel__sub">{{ $v->jumlah_sub }} sub-kategori</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <x-admin.lencana :warna="$v->jumlah_dokumen ? 'abu' : 'merah'">
+                                            {{ $v->jumlah_dokumen }} dokumen
+                                        </x-admin.lencana>
+                                    </td>
+                                    <td>{{ $v->tahun_terbaru ?? '—' }}</td>
+                                    <td class="adm-kol-aksi">
+                                        <x-admin.tombol varian="garis" ukuran="kecil" ikon="folder_open"
+                                            href="{{ route('admin.information.periodic', ['slug' => $v->slug]) }}">
+                                            Kelola
+                                        </x-admin.tombol>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5"><x-admin.kosong ikon="folder_off" judul="Belum ada kategori berkala" /></td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </x-admin.panel>
+            </div>
+
+            {{-- ===== Serta Merta / Setiap Saat / Dikecualikan ===== --}}
+            @foreach ($tabNonBerkala as $t)
+                <div class="tab-pane fade" id="{{ $t['id'] }}" role="tabpanel" aria-labelledby="{{ $t['id'] }}-tab">
+                    <x-admin.panel judul="Informasi {{ $t['judul'] }}" :ikon="$t['ikon']" :deskripsi="$t['catatan']"
+                        tanpa-jarak>
+                        <x-slot:aksi>
+                            <x-admin.tombol varian="utama" ikon="add" onclick="openModalTambah('{{ $t['jenis'] }}')">
+                                Tambah Informasi
+                            </x-admin.tombol>
+                        </x-slot:aksi>
+                        @include('admin.informasi.partials.tabel-dokumen', [
+                            'idTabel' => $t['tabel'],
+                            'data' => $t['data'],
+                            'jenis' => $t['jenis'],
+                        ])
+                    </x-admin.panel>
+                </div>
+            @endforeach
         </div>
-        <!-- Konten lainnya -->
     </div>
 
-    <div class="panel-container">
-        <div class="panel bg-white border">
-            <div class="border-b border-gray-200  mb-4">
-                <ul class="nav nav-underline mb-3" id="myTab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="berkala-tab" data-bs-toggle="tab" data-bs-target="#berkala"
-                            type="button" role="tab" aria-controls="berkala" aria-selected="true">
-                            Informasi Berkala
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="sertamerta-tab" data-bs-toggle="tab" data-bs-target="#sertamerta"
-                            type="button" role="tab" aria-controls="sertamerta" aria-selected="false">
-                            Informasi Serta Merta
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="setiapsaat-tab" data-bs-toggle="tab" data-bs-target="#setiapsaat"
-                            type="button" role="tab" aria-controls="setiapsaat" aria-selected="false">
-                            Informasi Setiap Saat
-                        </button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="dikecualikan-tab" data-bs-toggle="tab" data-bs-target="#dikecualikan"
-                            type="button" role="tab" aria-controls="dikecualikan" aria-selected="false">
-                            Informasi Dikecualikan
-                        </button>
-                    </li>
-                    {{-- <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="publik-tab" data-bs-toggle="tab" data-bs-target="#publik"
-                            type="button" role="tab" aria-controls="publik" aria-selected="false">
-                            Daftar Informasi Publik
-                        </button>
-                    </li> --}}
-                    {{-- <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="dasarhukum-tab" data-bs-toggle="tab" data-bs-target="#dasarhukum"
-                            type="button" role="tab" aria-controls="dasarhukum" aria-selected="false">
-                            Dasar Hukum PPID
-                        </button>
-                    </li> --}}
-                </ul>
-            </div>
-
-            <div class="tab-content" id="myTabContent">
-                <div class="tab-pane fade show active" id="berkala" role="tabpanel" aria-labelledby="berkala-tab">
-                    <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-                        <div>Informasi yang wajib diperbaharui kemudian disediakan dan diumumkan kepada publik secara
-                            berkala sekurang-kurangnya setiap 6 bulan sekali.</div>
+    {{-- ===== Modal Tambah ===== --}}
+    <div class="modal fade adm-modal" id="modalTambah" tabindex="-1" aria-labelledby="judul-modal-tambah" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form method="post" enctype="multipart/form-data" id="form-submit-information" class="adm-form"
+                    action="{{ route('admin.information.non-periodic.add') }}">
+                    @csrf
+                    <input type="hidden" name="tab" id="tab-tambah" value="">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="judul-modal-tambah">Tambah Informasi</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead class="table-light" style="font-size: 0.8rem">
-                                <tr>
-                                    <th scope="col">#</th>
-                                    <th scope="col">Nama Informasi</th>
-                                    <th scope="col" class="text-end">Lihat Detail</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse($data_berkala as $v)
-                                    <tr>
-                                        <td class="text-center">{{ $loop->index + 1 }}</td>
-                                        <td>{{ $v->name }}</td>
-                                        <td class="text-end">
-                                            <a href="{{ route('admin.information.periodic', ['slug' => $v->slug]) }}"
-                                                class="btn btn-sm btn-outline-primary">Lihat Detail</a>
-                                        </td>
-                                    </tr>
-                                @empty
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="tab-pane fade" id="sertamerta" role="tabpanel" aria-labelledby="sertamerta-tab">
-                    <div class="alert alert-success d-flex align-items-center mb-4" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-                        <div>Informasi yang berkaitan dengan hajat hidup orang banyak dan ketertiban umum serta wajib
-                            diumumkan secara serta merta tanpa penundaan.</div>
-                    </div>
-                    <div class="d-flex justify-content-between mb-3">
-                        <p class="fw-semibold mb-0">Informasi Serta Merta</p>
-                        <button type="button" onclick="openModalTambah('informasi-serta-merta')" class=" bt-primary">
-                            <span class="material-symbols-outlined me-1">add</span><span class="modal-title">Tambah
-                                Informasi</span>
-                        </button>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table table-striped" id="table-data-serta-merta">
-                            <thead class="table-light" style="font-size: 0.8rem">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Nama Informasi</th>
-                                    <th>Tahun</th>
-                                    <th>Lampiran</th>
-                                    <th class="text-end">Ubah</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($data_serta_merta as $v)
-                                    <tr>
-                                        <td class="text-center">{{ $loop->index + 1 }}</td>
-                                        <td>{{ $v->information_category->name }}</td>
-                                        <td>{{ $v->year }}</td>
-                                        <td>
-                                            @if ($v->type === 1)
-                                                <a href="{{ $v->target }}" target="_blank">Download</a>
-                                            @else
-                                                <a href="{{ $v->target }}" target="_blank">Link</a>
-                                            @endif
-                                        </td>
-                                        <td class="text-end">
-                                            <a href="#" data-id="{{ $v->id }}"
-                                                data-jenis="informasi-serta-merta" data-type="{{ $v->type }}"
-                                                data-link="{{ $v->target }}"
-                                                data-category="{{ $v->information_category_id }}"
-                                                data-year="{{ $v->year }}"
-                                                class="btn btn-sm btn-outline-primary btn-edit">Ubah</a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div class="tab-pane fade" id="setiapsaat" role="tabpanel" aria-labelledby="setiapsaat-tab">
-                    <div class="alert alert-success d-flex align-items-center" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-                        <div>
-                            Informasi Setiap Saat adalah informasi yang harus disediakan oleh Badan Publik dan siap tersedia
-                            untuk dapat langsung diberikan kepada Pemohon Informasi Publik ketika terdapat permohonan
-                            terhadap Informasi Publik tersebut.
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between mb-3">
-                        <h5>Informasi Setiap Saat</h5>
-                        <button type="button" class="btn bt-primary d-flex align-items-center"
-                            onclick="openModalTambah('informasi-setiap-saat')">
-                            Tambah Informasi Setiap Saat
-                        </button>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead class="table-light" style="font-size: 0.8rem">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Nama Informasi</th>
-                                    <th>Tahun</th>
-                                    <th>Lampiran</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($data_setiap_saat as $v)
-                                    <tr>
-                                        <td class="text-center">{{ $loop->index + 1 }}</td>
-                                        <td>{{ $v->information_category->name }}</td>
-                                        <td>{{ $v->year }}</td>
-                                        <td>
-                                            @if ($v->type === 1)
-                                                <a href="{{ $v->target }}" target="_blank">Download</a>
-                                            @else
-                                                <a href="{{ $v->target }}" target="_blank">Link</a>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <a href="#" class="btn btn-sm btn-outline-primary btn-edit"
-                                                data-id="{{ $v->id }}" data-jenis="informasi-setiap-saat"
-                                                data-type="{{ $v->type }}" data-link="{{ $v->target }}"
-                                                data-category="{{ $v->information_category_id }}"
-                                                data-year="{{ $v->year }}">
-                                                Ubah
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Tab: Dikecualikan -->
-                <div class="tab-pane fade" id="dikecualikan" role="tabpanel" aria-labelledby="dikecualikan-tab">
-                    <div class="alert alert-success d-flex align-items-center" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-                        <div>
-                            Informasi yang tidak dapat diakses Pemohon Informasi Publik sesuai Undang-Undang Nomor 14 Tahun
-                            2008 Tentang Keterbukaan Informasi Publik.
-                        </div>
-                    </div>
-
-                    <div class="d-flex justify-content-between mb-3">
-                        <h5>Informasi Dikecualikan</h5>
-                        <button type="button" class="bt-primary d-flex align-items-center"
-                            onclick="openModalTambah('informasi-di-kecualikan')"> Tambah Informasi Dikecualikan
-                        </button>
-                    </div>
-
-                    <div class="table-responsive">
-                        <table class="table table-striped">
-                            <thead class="table-light" style="font-size: 0.8rem">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Nama Informasi</th>
-                                    <th>Tahun</th>
-                                    <th>Lampiran</th>
-                                    <th>Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($data_dikecualikan as $v)
-                                    <tr>
-                                        <td class="text-center">{{ $loop->index + 1 }}</td>
-                                        <td>{{ $v->information_category->name }}</td>
-                                        <td>{{ $v->year }}</td>
-                                        <td>
-                                            @if ($v->type === 1)
-                                                <a href="{{ $v->target }}" target="_blank">Download</a>
-                                            @else
-                                                <a href="{{ $v->target }}" target="_blank">Link</a>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <a href="#" class="btn btn-sm btn-outline-primary btn-edit"
-                                                data-id="{{ $v->id }}" data-jenis="informasi-di-kecualikan"
-                                                data-type="{{ $v->type }}" data-link="{{ $v->target }}"
-                                                data-category="{{ $v->information_category_id }}"
-                                                data-year="{{ $v->year }}">
-                                                Ubah
-                                            </a>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- Tab: Publik -->
-                {{-- <div class="tab-pane fade" id="publik" role="tabpanel" aria-labelledby="publik-tab">
-                    <div class="alert alert-success d-flex align-items-center" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-
-                        <div>
-                            Daftar Informasi Publik.
-                        </div>
-                    </div>
-
-                    <form id="formInformasiPublik" method="POST">
-                        @csrf
-                        <input name="id" type="hidden">
-                        <input name="type_file" value="2" type="hidden">
-                        <input name="service_type" value="3" type="hidden">
-
+                    <div class="modal-body">
                         <div class="mb-3">
-                            <label for="link-info" class="form-label">Link</label>
-                            <input type="text" class="form-control" id="link-info" name="url"
-                                placeholder="Masukan Link Url" required>
+                            <label for="information_categories" class="form-label">Nama informasi</label>
+                            <div class="input-group">
+                                <select id="information_categories" name="category" class="form-select" required></select>
+                                <x-admin.tombol varian="garis" ikon="add" onclick="openModalKategori()">Baru</x-admin.tombol>
+                                <x-admin.tombol varian="garis" ikon="tune" onclick="kelolaKategoriAktif()">Kelola</x-admin.tombol>
+                            </div>
                         </div>
-                        <button type="button" class="btn btn-primary" onclick="saveSetiap()">Simpan Perubahan</button>
-                    </form>
-                </div> --}}
-
-                <!-- Tab: Dasar Hukum -->
-                {{-- <div class="tab-pane fade" id="dasarhukum" role="tabpanel" aria-labelledby="dasarhukum-tab">
-                    <div class="alert alert-success d-flex align-items-center" role="alert">
-                        <span class="material-symbols-outlined me-2">info</span>
-                        <div>
-                            Dasar Hukum PPID
-                        </div>
-                    </div>
-
-                    <form id="dasarhukum" method="POST">
-                        @csrf
-                        <input name="id" type="hidden">
-                        <input name="type_file" value="2" type="hidden">
-                        <input name="service_type" value="3" type="hidden">
-
                         <div class="mb-3">
-                            <label for="link-info-dasarhukum" class="form-label">Link</label>
-                            <input type="text" class="form-control" id="link-info-dasarhukum" name="url"
-                                placeholder="Masukan Link Url" required>
+                            <label for="year" class="form-label">Tahun</label>
+                            <select id="year" name="year" class="form-select" required>
+                                <option value="">Pilih Tahun</option>
+                                @foreach ($tahun_pilihan as $th)
+                                    <option value="{{ $th }}" @selected(old('year') == $th)>{{ $th }}</option>
+                                @endforeach
+                            </select>
                         </div>
-                        <button type="button" class="btn btn-primary">Simpan Perubahan</button>
-                    </form>
-                </div>
-            </div> --}}
-                {{--
-            <div class="dropdown">
-                <button class="btn btn-secondary dropdown-toggle" type="button" id="infoperaturan"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-                    Peraturan
-                </button>
-                <ul class="dropdown-menu" aria-labelledby="infoperaturan">
-                    <li>
-                        <a class="dropdown-item" href="/admin/informasi/detailbyyear">Peraturan Daerah</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="/admin/informasi/detailbyyear">Peraturan Walikota</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="/admin/informasi/detailbyyear">Peraturan Lainnya</a>
-                    </li>
-                </ul>
-            </div> --}}
-
-
-                <!-- Modal Tambah (Bootstrap) -->
-                <div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog modal-lg">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title">Tambah Informasi</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Close"></button>
-                            </div>
-                            <form method="post" enctype="multipart/form-data" id="form-submit-information"
-                                action="{{ route('admin.information.non-periodic.add') }}">
-                                @csrf
-                                <div class="modal-body">
-                                    <div class="mb-3">
-                                        <label for="information_categories" class="form-label">Kategori Informasi</label>
-                                        <div class="input-group">
-                                            <select id="information_categories" name="category"
-                                                class="form-select"></select>
-                                            <button type="button" class="bt-secondary" onclick="openModalKategori()">
-                                                Tambah Kategori
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="mb-3">
-                                        <label for="year" class="form-label">Tahun</label>
-                                        <select id="year" name="year" class="form-select">
-                                            <option selected>Pilih Tahun</option>
-                                            <option value="2018">2018</option>
-                                            <option value="2019">2019</option>
-                                            <option value="2020">2020</option>
-                                            <option value="2021">2021</option>
-                                            <option value="2022">2022</option>
-                                            <option value="2023">2023</option>
-                                            <option value="2024">2024</option>
-                                            <option value="2025">2025</option>
-                                            <option value="2026">2026</option>
-                                            <option value="2027">2027</option>
-                                            <option value="2028">2028</option>
-                                            <option value="2029">2029</option>
-                                            <option value="2030">2030</option>
-                                        </select>
-                                    </div>
-
-                                    <p class="form-text">Konten / Isi</p>
-                                    <div class="mb-3">
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="tr-konten"
-                                                id="tr-link" value="link" checked onclick="switchtambahKonten()">
-                                            <label class="form-check-label" for="tr-link">Link</label>
-                                        </div>
-                                        <div class="form-check form-check-inline">
-                                            <input class="form-check-input" type="radio" name="tr-konten"
-                                                id="tr-file" value="file" onclick="switchtambahKonten()">
-                                            <label class="form-check-label" for="tr-file">File</label>
-                                        </div>
-                                    </div>
-
-                                    <div class="mb-3" id="div-tambahlink">
-                                        <label for="link-info" class="form-label">Link</label>
-                                        <input type="text" id="link-info" name="link" class="form-control"
-                                            placeholder="Masukkan Link">
-                                    </div>
-
-                                    <div class="mb-3 d-none" id="div-tambahfile">
-                                        <label for="upload-file" class="form-label">Upload File</label>
-                                        <input type="file" id="upload-file" name="file" class="form-control"
-                                            accept="application/pdf" onchange="checkSize(this)">
-                                    </div>
-                                </div>
-                                <div class="modal-footer">
-                                    <button type="submit" class=" bt-primary">
-                                        Simpan Informasi
-                                    </button>
-                                </div>
-                            </form>
+                        <p class="form-label mb-2">Lampiran</p>
+                        <div class="adm-pilihan mb-3" role="radiogroup" aria-label="Jenis lampiran">
+                            <input type="radio" name="tr-konten" id="tr-link" value="link" checked>
+                            <label for="tr-link"><span class="material-symbols-outlined" aria-hidden="true">link</span>Link</label>
+                            <input type="radio" name="tr-konten" id="tr-file" value="file">
+                            <label for="tr-file"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span>File PDF</label>
+                        </div>
+                        <div id="div-tambahlink">
+                            <label for="link-info" class="form-label">Alamat link</label>
+                            <input type="url" id="link-info" name="link" class="form-control" placeholder="https://..."
+                                value="{{ old('link') }}" required>
+                        </div>
+                        <div class="d-none" id="div-tambahfile">
+                            <label for="upload-file" class="form-label">File</label>
+                            <input type="file" id="upload-file" name="file" class="form-control"
+                                accept="application/pdf,.pdf" onchange="cekUkuranFile(this)" required>
+                            <div class="form-text">Format PDF, maksimal 2 MB.</div>
                         </div>
                     </div>
-                </div>
-
-                <!-- Modal Tambah Kategori -->
-                <div class="modal fade" id="modalTambahKategori" tabindex="-1"
-                    aria-labelledby="modalTambahKategoriLabel" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-
-                            <div class="modal-header">
-                                <h5 class="modal-kategori-title" id="modalTambahKategoriLabel">Tambah Kategori</h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"
-                                    aria-label="Tutup"></button>
-                            </div>
-
-                            <div class="modal-body">
-                                <input type="hidden" id="slug-information-name" name="slug">
-
-                                <div class="mb-3">
-                                    <label for="information_category_name" class="form-label">Nama Kategori</label>
-                                    <input type="text" class="form-control" id="information_category_name"
-                                        name="information_category_name" placeholder="Nama Kategori" required>
-                                </div>
-                            </div>
-
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                    Batal
-                                </button>
-                                <button id="btn-add-category" type="button" class="btn btn-primary">
-                                    Simpan Kategori
-                                </button>
-                            </div>
-
-                        </div>
+                    <div class="modal-footer">
+                        <x-admin.tombol varian="garis" data-bs-dismiss="modal">Batal</x-admin.tombol>
+                        <x-admin.tombol varian="utama" type="submit" ikon="save">Simpan</x-admin.tombol>
                     </div>
-                </div>
-
-
-                <!-- Modal Delete (Bootstrap) -->
-                <div class="modal fade" id="modalHapus" tabindex="-1" aria-hidden="true">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-body text-center">
-                                <i class="bi bi-exclamation-triangle fs-1 text-warning mb-3"></i>
-                                <h5>Yakin ingin menghapus data ini?</h5>
-                                <div class="mt-4">
-                                    <button type="button" class="btn btn-danger" id="confirmDelete">Ya, Hapus</button>
-                                    <button type="button" class="btn btn-secondary"
-                                        data-bs-dismiss="modal">Batal</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
+                </form>
             </div>
         </div>
-    @endsection
+    </div>
+
+    {{-- ===== Modal Tambah Kategori ===== --}}
+    <div class="modal fade adm-modal" id="modalTambahKategori" tabindex="-1" aria-labelledby="modalTambahKategoriLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content adm-form">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTambahKategoriLabel">Tambah Nama Informasi</h5>
+                    <button type="button" class="btn-close" aria-label="Tutup" onclick="tutupModalKategori()"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="slug-information-name" name="slug">
+                    <label for="information_category_name" class="form-label">Nama informasi</label>
+                    <input type="text" class="form-control" id="information_category_name" maxlength="255"
+                        name="information_category_name" placeholder="mis. Laporan Realisasi Anggaran" required>
+                </div>
+                <div class="modal-footer">
+                    <x-admin.tombol varian="garis" onclick="tutupModalKategori()">Batal</x-admin.tombol>
+                    <x-admin.tombol varian="utama" id="btn-add-category" ikon="save">Simpan</x-admin.tombol>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- ===== Modal Ubah ===== --}}
+    <div class="modal fade adm-modal" id="modalEdit" tabindex="-1" aria-labelledby="title-modal-edit" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" enctype="multipart/form-data" id="form-patch" class="adm-form"
+                    action="{{ route('admin.information.patch') }}">
+                    @csrf
+                    <input type="hidden" name="id" id="id-edit">
+                    <input type="hidden" name="tab" id="tab-edit" value="">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="title-modal-edit">Ubah Informasi</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="information_categories_edit" class="form-label">Nama informasi</label>
+                            <select id="information_categories_edit" name="category_edit" class="form-select" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="year_edit" class="form-label">Tahun</label>
+                            <select id="year_edit" name="year_edit" class="form-select" required>
+                                <option value="">Pilih Tahun</option>
+                                @foreach ($tahun_pilihan as $th)
+                                    <option value="{{ $th }}">{{ $th }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <p class="form-label mb-2">Lampiran</p>
+                        <div class="adm-pilihan mb-3" role="radiogroup" aria-label="Jenis lampiran">
+                            <input type="radio" name="er-konten" id="er-link" value="er-link" checked>
+                            <label for="er-link"><span class="material-symbols-outlined" aria-hidden="true">link</span>Link</label>
+                            <input type="radio" name="er-konten" id="er-file" value="er-file">
+                            <label for="er-file"><span class="material-symbols-outlined" aria-hidden="true">upload_file</span>File PDF</label>
+                        </div>
+                        <div id="div-editlink">
+                            <label for="e-link-info" class="form-label">Alamat link</label>
+                            <input type="url" id="e-link-info" name="e-link-edit" class="form-control"
+                                placeholder="https://..." required>
+                        </div>
+                        <div class="d-none" id="div-editfile">
+                            <label for="upload-file-edit" class="form-label">Ganti file</label>
+                            <input type="file" id="upload-file-edit" name="file-edit" class="form-control"
+                                accept="application/pdf,.pdf" onchange="cekUkuranFile(this)">
+                            <div class="form-text" id="info-file-edit">Format PDF, maksimal 2 MB. Kosongkan bila tidak
+                                ingin mengganti file.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <x-admin.tombol varian="garis" data-bs-dismiss="modal">Batal</x-admin.tombol>
+                        <x-admin.tombol varian="utama" type="submit" id="btn-patch" ikon="save">Simpan Perubahan</x-admin.tombol>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @include('admin.informasi.partials.kelola-kategori')
+@endsection
 
     @section('morejs')
         <script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.2/datatables.min.js"
@@ -520,56 +277,151 @@
         </script>
 
         <script>
-            let modalTambahInst;
+            const MAKS_FILE = 2 * 1024 * 1024; // 2 MB
+            const TAB_JENIS = {
+                'informasi-serta-merta': 'sertamerta',
+                'informasi-setiap-saat': 'setiapsaat',
+                'informasi-di-kecualikan': 'dikecualikan'
+            };
+            const JUDUL_JENIS = {
+                'informasi-serta-merta': 'Serta Merta',
+                'informasi-setiap-saat': 'Setiap Saat',
+                'informasi-di-kecualikan': 'Dikecualikan'
+            };
+            const kategori = {
+                'informasi-serta-merta': @json($categories_serta_merta),
+                'informasi-setiap-saat': @json($categories_setiap_saat),
+                'informasi-di-kecualikan': @json($categories_dikecualikan)
+            };
+            let jenisAktif = '';
+            let modalTambahInst, modalKategoriInst, modalEditInst;
 
-            document.addEventListener("DOMContentLoaded", function() {
-                const modalEl = document.getElementById('modalTambah');
-                modalTambahInst = new bootstrap.Modal(modalEl);
-            });
-
-            function openModalTambah(type) {
-
-                let data_categories = [];
-                let title = 'Tambah Informasi';
-                let title_kategori = 'Tambah Kategori';
-
-                $('#information_categories').empty();
-                _informationType = type;
-
-                switch (_informationType) {
-                    case 'informasi-serta-merta':
-                        data_categories = _sertaMertaCategories;
-                        title = 'Tambah Informasi Serta Merta';
-                        title_kategori = 'Tambah Kategori Serta Merta';
-                        break;
-                    case 'informasi-setiap-saat':
-                        data_categories = _setiapSaatCategories;
-                        title = 'Tambah Informasi Setiap Saat';
-                        title_kategori = 'Tambah Kategori Setiap Saat';
-                        break;
-                    case 'informasi-di-kecualikan':
-                        data_categories = _dikecualikanCategories;
-                        title = 'Tambah Informasi DiKecualikan';
-                        title_kategori = 'Tambah Kategori DiKecualikan';
-                        break;
+            function cekUkuranFile(input) {
+                const f = input.files && input.files[0];
+                if (!f) return;
+                const pdf = /\.pdf$/i.test(f.name) && (!f.type || f.type === 'application/pdf');
+                if (!pdf || f.size > MAKS_FILE) {
+                    Swal.fire({
+                        icon: 'error',
+                        text: !pdf ? 'File harus berformat PDF.' : 'Ukuran file maksimal 2 MB (file Anda ' + (f.size / 1048576).toFixed(1) + ' MB).'
+                    });
+                    input.value = '';
                 }
+            }
 
-                $('.modal-title').html(title);
-                $('.modal-kategori-title').html(title_kategori);
-                generateCategoryOption(data_categories);
-                console.log('_sertaMertaCategories:', data_categories);
+            // Tampilkan input link ATAU file; input yang tersembunyi dinonaktifkan agar tidak ikut terkirim/divalidasi
+            function aturKonten(radioLinkId, divLink, inputLink, divFile, inputFile) {
+                const isLink = document.getElementById(radioLinkId).checked;
+                document.getElementById(divLink).classList.toggle('d-none', !isLink);
+                document.getElementById(divFile).classList.toggle('d-none', isLink);
+                document.getElementById(inputLink).disabled = !isLink;
+                document.getElementById(inputFile).disabled = isLink;
+            }
 
-                // Tampilkan modal
+            function switchtambahKonten() {
+                aturKonten('tr-link', 'div-tambahlink', 'link-info', 'div-tambahfile', 'upload-file');
+            }
+
+            function switchEditKonten() {
+                aturKonten('er-link', 'div-editlink', 'e-link-info', 'div-editfile', 'upload-file-edit');
+            }
+
+            function openModalTambah(jenis) {
+                jenisAktif = jenis;
+                document.querySelector('#modalTambah .modal-title').textContent = 'Tambah Informasi ' + JUDUL_JENIS[jenis];
+                document.getElementById('modalTambahKategoriLabel').textContent = 'Tambah Nama Informasi ' + JUDUL_JENIS[jenis];
+                document.getElementById('tab-tambah').value = TAB_JENIS[jenis] || '';
+                isiPilihanKategori(document.getElementById('information_categories'), kategori[jenis]);
+                switchtambahKonten();
                 modalTambahInst.show();
             }
-        </script>
 
+            function tutupModalKategori() {
+                modalKategoriInst.hide();
+                modalTambahInst.show();
+            }
 
-        <script>
-            var _informationType = '';
-            var _sertaMertaCategories = @json($categories_serta_merta);
-            var _setiapSaatCategories = @json($categories_setiap_saat);
-            var _dikecualikanCategories = @json($categories_dikecualikan);
+            function openModalKategori() {
+                document.getElementById('slug-information-name').value = jenisAktif;
+                modalTambahInst.hide();
+                modalKategoriInst.show();
+            }
+
+            function perbaruiKategori(jenis, daftar) {
+                kategori[jenis] = daftar;
+                const pilihTambah = document.getElementById('information_categories');
+                isiPilihanKategori(pilihTambah, daftar, pilihTambah.value);
+            }
+
+            function kelolaKategoriAktif() {
+                modalTambahInst.hide();
+                const jenis = jenisAktif;
+                bukaKelolaKategori(kategori[jenis], function(daftar) {
+                    perbaruiKategori(jenis, daftar);
+                });
+                document.getElementById('modalKelolaKategori').addEventListener('hidden.bs.modal', function() {
+                    modalTambahInst.show();
+                }, {
+                    once: true
+                });
+            }
+
+            async function addCategoryNonPeriodic() {
+                const nama = document.getElementById('information_category_name').value.trim();
+                try {
+                    const res = await $.post(@json(route('admin.information.non-periodic.category')), {
+                        information_category_name: nama,
+                        slug: jenisAktif
+                    });
+                    perbaruiKategori(jenisAktif, res.payload);
+                    // pilih kategori yang baru dibuat
+                    const baru = res.payload.find((k) => k.name === nama);
+                    if (baru) document.getElementById('information_categories').value = baru.id;
+                    document.getElementById('information_category_name').value = '';
+                    modalKategoriInst.hide();
+                    modalTambahInst.show();
+                } catch (e) {
+                    Swal.fire({
+                        icon: 'error',
+                        text: (e.responseJSON && e.responseJSON.message) || 'Terjadi kesalahan.'
+                    });
+                }
+            }
+
+            function openModalEdit(btn) {
+                const d = btn.dataset;
+                const jenis = d.jenis;
+                document.getElementById('title-modal-edit').textContent = 'Ubah Informasi ' + (JUDUL_JENIS[jenis] || '');
+                document.getElementById('id-edit').value = d.id;
+                document.getElementById('tab-edit').value = TAB_JENIS[jenis] || '';
+                isiPilihanKategori(document.getElementById('information_categories_edit'), kategori[jenis], d.category);
+                document.getElementById('year_edit').value = d.year;
+                const isLink = String(d.type) === '0';
+                document.getElementById('er-link').checked = isLink;
+                document.getElementById('er-file').checked = !isLink;
+                document.getElementById('e-link-info').value = isLink ? (d.link || '') : '';
+                document.getElementById('upload-file-edit').value = '';
+                document.getElementById('upload-file-edit').required = isLink; // dulu link -> wajib unggah PDF bila pindah ke file
+                document.getElementById('info-file-edit').textContent = isLink ?
+                    'Format PDF, maksimal 2 MB. Wajib dipilih karena dokumen sebelumnya berupa link.' :
+                    'Format PDF, maksimal 2 MB. Kosongkan bila tidak ingin mengganti file.';
+                switchEditKonten();
+                modalEditInst.show();
+            }
+
+            function konfirmasiKirim(form, teks) {
+                if (!form.reportValidity()) return;
+                Swal.fire({
+                    title: 'Konfirmasi',
+                    icon: 'question',
+                    text: teks,
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, simpan',
+                    cancelButtonText: 'Batal'
+                }).then(function(r) {
+                    if (r.isConfirmed) form.submit();
+                });
+            }
 
             $(function() {
                 $.ajaxSetup({
@@ -577,256 +429,78 @@
                         'X-CSRF-Token': $('meta[name="csrf-token"]').attr('content')
                     }
                 });
-            });
 
-            const modalKategoriEl = document.getElementById('modalTambahKategori');
-            const modalKategoriInst = new bootstrap.Modal(modalKategoriEl);
+                modalTambahInst = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTambah'));
+                modalKategoriInst = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalTambahKategori'));
+                modalEditInst = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEdit'));
 
-            async function addCategoryNonPeriodic() {
-                try {
-                    const url = '{{ route('admin.information.non-periodic.category') }}';
-                    const slug = $('#slug-information-name').val();
-                    const information_category_name = $('#information_category_name').val();
-                    const response = await $.post(url, {
-                        information_category_name,
-                        slug
-                    });
-                    const payload = response.payload;
+                $('#table-data-serta-merta, #table-data-setiap-saat, #table-data-di-kecualikan').DataTable({
+                    language: window.ADM_DT_BAHASA,
+                    layout: window.ADM_DT_TATA,
+                    order: [],
+                    columnDefs: [{
+                        orderable: false,
+                        targets: [0, -1]
+                    }]
+                });
 
-                    /* ––– simpan kategori dalam variabel global sesuai slug ––– */
-                    switch (slug) {
-                        case 'informasi-serta-merta':
-                            _sertaMertaCategories = payload;
-                            break;
-                        case 'informasi-setiap-saat':
-                            _setiapSaatCategories = payload;
-                            break;
-                        case 'informasi-di-kecualikan':
-                            _dikecualikanCategories = payload;
-                            break;
-                    }
-                    /* ––– render ulang <select> kategori di form utama ––– */
-                    generateCategoryOption(payload); // helper milikmu
-                    clearAddInformationCategory(); // bersihkan input
-
-                    /* ––– feedback sukses ––– */
-                    await Swal.fire({
-                        title: 'Berhasil',
-                        icon: 'success',
-                        text: 'Kategori informasi berhasil ditambahkan!'
-                    });
-
-                    /* ––– tutup modal memakai Bootstrap ––– */
-                    modalKategoriInst.hide();
-
-                } catch (e) { // error dari server
-                    const err = JSON.parse(e.responseText);
-                    Swal.fire({
-                        icon: 'error',
-                        text: err.message || 'Terjadi kesalahan.'
-                    });
-                }
-            }
-
-            function generateCategoryOption(data, edit = false, category = '') {
-                if (edit) {
-                    let el = $("#information_categories_edit");
-                    el.empty();
-                    el.append('<option value="">Pilih Kategori Informasi</option>');
-                    $.each(data, function(k, v) {
-                        console.log(category);
-                        if (v['id'] == category) {
-                            el.append('<option value="' + v['id'] + '" selected>' + v['name'] + '</option>')
-                        } else {
-                            el.append('<option value="' + v['id'] + '">' + v['name'] + '</option>')
-                        }
-                    })
-                } else {
-                    let el = $("#information_categories");
-                    el.empty();
-                    el.append('<option value="" selected>Pilih Kategori Informasi</option>');
-
-                    $.each(data, function(k, v) {
-                        el.append('<option value="' + v.id + '">' + v.name + '</option>');
-                    });
-                }
-            }
-
-            function clearAddInformationCategory() {
-                $('#information_category_name').val('');
-                $('#slug-information-name').val('');
-            }
-
-            $(document).ready(function() {
-                $('#table-data-serta-merta').DataTable();
-                $('#table-data-setiap-saat').DataTable();
-                $('#table-data-di-kecualikan').DataTable();
-                var table = $('#example').DataTable({
-                        responsive: true
-                    })
-                    .columns.adjust()
-
+                $(document).on('change', 'input[name="tr-konten"]', switchtambahKonten);
+                $(document).on('change', 'input[name="er-konten"]', switchEditKonten);
+                switchtambahKonten();
+                switchEditKonten();
 
                 $('#btn-add-category').on('click', function(e) {
+                    e.preventDefault();
                     addCategoryNonPeriodic();
                 });
 
-                $('#btn-submit-information').on('click', function(e) {
+                $('#form-submit-information').on('submit', function(e) {
                     e.preventDefault();
-                    Swal.fire({
-                        title: 'Konfirmasi',
-                        icon: 'info',
-                        text: 'Yakin ingin menambah data informasi?',
-                        showCloseButton: true,
-                        showCancelButton: true,
-                        focusConfirm: false,
-                    }).then(function(result) {
-                        if (result.isConfirmed) {
-                            $('#form-submit-information').submit();
-                        }
-                    });
+                    konfirmasiKirim(this, 'Yakin ingin menambah data informasi?');
+                });
+                $('#form-patch').on('submit', function(e) {
+                    e.preventDefault();
+                    konfirmasiKirim(this, 'Yakin ingin mengubah data informasi?');
                 });
 
-                $('#btn-patch').on('click', function(e) {
+                $(document).on('click', '.btn-edit', function(e) {
                     e.preventDefault();
-                    Swal.fire({
-                        title: 'Konfirmasi',
-                        icon: 'info',
-                        text: 'Yakin ingin merubah data informasi?',
-                        showCloseButton: true,
-                        showCancelButton: true,
-                        focusConfirm: false,
-                    }).then(function(result) {
-                        if (result.isConfirmed) {
-                            $('#form-patch').submit();
-                        }
-                    });
+                    openModalEdit(this);
                 });
 
-                $('.btn-edit').on('click', function(e) {
-                    e.preventDefault();
-                    let id = this.dataset.id;
-                    $('#id-edit').val(id);
-                    let jenis = this.dataset.jenis;
-                    let year = this.dataset.year;
-                    let category = this.dataset.category;
-                    openModalEdit(jenis, year, category);
-                })
+                $(document).on('click', '.btn-hapus-detail', function() {
+                    const tombol = this;
+                    Swal.fire({
+                        title: 'Hapus dokumen?',
+                        text: 'Dokumen dan file PDF-nya akan dihapus permanen.',
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        confirmButtonText: 'Ya, hapus',
+                        cancelButtonText: 'Batal'
+                    }).then(function(r) {
+                        if (!r.isConfirmed) return;
+                        $.post(@json(route('admin.information-detail.delete')), {
+                                id: tombol.dataset.id
+                            })
+                            .done(function() {
+                                const tabel = $(tombol).closest('table').DataTable();
+                                tabel.row($(tombol).closest('tr')).remove().draw(false);
+                                Swal.fire({
+                                    icon: 'success',
+                                    text: 'Dokumen dihapus.',
+                                    timer: 1400,
+                                    showConfirmButton: false
+                                });
+                            })
+                            .fail(function(xhr) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    text: (xhr.responseJSON && xhr.responseJSON.message) || 'Gagal menghapus data.'
+                                });
+                            });
+                    });
+                });
             });
-
-            /* ===== Tambah ===== */
-            function switchTambahKonten() {
-                const isLink = $('input[name="tr-konten"]:checked').val() === 'link';
-
-                $('#div-tambahfile').toggleClass('d-none', isLink); // sembunyikan jika link
-                $('#div-tambahlink').toggleClass('d-none', !isLink);
-            }
-
-            /* ===== Edit ===== */
-            function switchEditKonten() {
-                const isLink = $('input[name="er-konten"]:checked').val() === 'er-link';
-
-                $('#div-editfile').toggleClass('d-none', isLink);
-                $('#div-editlink').toggleClass('d-none', !isLink);
-            }
-
-            /* ====== Auto‑init saat radio diganti (optional) ====== */
-            $(document).on('change', 'input[name="tr-konten"]', switchTambahKonten);
-            $(document).on('change', 'input[name="er-konten"]', switchEditKonten);
-
-
-
-            const modalEditElement = document.getElementById('modalEdit');
-            // const modalEditInstance = new bootstrap.Modal(modalEditElement);
-
-            function openModalEdit(type, year, category) {
-
-                /* 1. Tentukan judul & sumber kategori ------------------*/
-                let dataCategories = [];
-                let title = 'Edit Informasi';
-
-                switch (type) {
-                    case 'informasi-serta-merta':
-                        dataCategories = _sertaMertaCategories;
-                        title = 'Edit Informasi Serta Merta';
-                        break;
-
-                    case 'informasi-setiap-saat':
-                        dataCategories = _setiapSaatCategories;
-                        title = 'Edit Informasi Setiap Saat';
-                        break;
-
-                    case 'informasi-di-kecualikan':
-                        dataCategories = _dikecualikanCategories;
-                        title = 'Edit Informasi Dikecualikan';
-                        break;
-                }
-
-                /* 2. Render judul, option kategori & option tahun ------*/
-                $('#title-modal-edit').text(title);
-                $('#information_categories_edit').empty(); // bersihkan dulu
-                generateCategoryOption(dataCategories, true, category); // helper milikmu
-                generateYearEditOption(year); // helper milikmu
-
-                /* 3. Tampilkan modal ----------------------------------*/
-                modalEditInstance.show();
-            }
-
-            function generateYearEditOption(year) {
-                let rangeYear = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
-                let el = $("#year_edit");
-                el.empty();
-                el.append('<option value="">Pilih Kategori Informasi</option>');
-                $.each(rangeYear, function(k, v) {
-                    if (v == year) {
-                        el.append('<option value="' + v + '" selected>' + v + '</option>')
-                    } else {
-                        el.append('<option value="' + v + '">' + v + '</option>')
-                    }
-                })
-            }
-
-            function closeModalEdit() {
-                modaledit.hide();
-            }
-
-
-            function saveSetiap() {
-                saveData('Simpan Data', 'formInformasiPublik')
-                return false;
-            }
-
-            function saveData(text, form) {
-                Swal.fire({
-                    title: 'Konfirmasi',
-                    icon: 'info',
-                    text: text,
-                    showCloseButton: true,
-                    showCancelButton: true,
-                    focusConfirm: false,
-                }).then(function(result) {
-                    if (result.isConfirmed) {
-                        $('#' + form).submit();
-                    }
-                });
-                return false;
-
-            }
-
-            function closeModalTambah() {
-                generateCategoryOption(data_categories);
-                modaltambah.hide();
-            }
-
-            function openModalKategori() {
-                $('#slug-information-name').val(_informationType);
-                modalTambahInst.hide();
-                modalKategoriInst.show();
-            }
-
-            function closeModalKategori() {
-                modalTambahInst.show();
-                modalKategoriInst.hide();
-            }
         </script>
     @endsection

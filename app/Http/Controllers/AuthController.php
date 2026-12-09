@@ -6,11 +6,14 @@ namespace App\Http\Controllers;
 
 use App\Helper\CustomController;
 use Illuminate\Support\Facades\Auth;
-
-use function Laravel\Prompts\alert;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends CustomController
 {
+    /** Batas percobaan login gagal per username + IP sebelum dikunci sementara. */
+    private const MAKS_PERCOBAAN = 5;
+    private const KUNCI_DETIK = 60;
 
     public function __construct()
     {
@@ -21,15 +24,27 @@ class AuthController extends CustomController
     public function login()
     {
         if ($this->request->method() === 'POST') {
+            $username = (string) $this->postField('username');
+            $kunci = 'login:' . Str::lower($username) . '|' . request()->ip();
+
+            // Cegah tebak password berulang (brute force)
+            if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
+                $detik = RateLimiter::availableIn($kunci);
+                return redirect('/auth')->with('failed', "Terlalu banyak percobaan login. Coba lagi dalam {$detik} detik.");
+            }
+
             $credentials = [
-                'username' => $this->postField('username'),
+                'username' => $username,
                 'password' => $this->postField('password')
             ];
 
             if ($this->isAuth($credentials)) {
-                alert("login berhasil");
-                return redirect('/admin');
+                RateLimiter::clear($kunci);
+                request()->session()->regenerate(); // cegah session fixation
+                return redirect()->intended('/admin');
             }
+
+            RateLimiter::hit($kunci, self::KUNCI_DETIK);
             return redirect('/auth')->with('failed', 'Periksa Kembali Username dan Password Anda');
         }
         return view('auth.login');
@@ -38,6 +53,8 @@ class AuthController extends CustomController
     public function logout()
     {
         Auth::logout();
+        request()->session()->invalidate();
+        request()->session()->regenerateToken();
         return redirect()->route('login');
     }
 }

@@ -17,7 +17,7 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/home';
+    public const HOME = '/admin'; // tujuan bila pengguna yang sudah login membuka halaman login
 
     /**
      * The controller namespace for the application.

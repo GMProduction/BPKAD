@@ -8,11 +8,11 @@
                 <a class="font-bold text-white">SK Pengelola Aduan bpkad surakarta</a>
             </div>
         </div>
-        <img class="background-image" src="{{ asset('assets/local/aduan.png') }}" alt="Background" />
+        <img class="background-image" src="{{ asset('assets/local/aduan.png') }}" alt="" />
     </div>
 
     <section class="visi-misi-section">
-        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="Aspirasi Image" />
+        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="" />
 
         <div class="container">
             <div class="visi-misi-wrapper">
@@ -24,7 +24,7 @@
                     <div class="card-visimisi ">
                         <div class="card-header">SK Pengelola Aduan</div>
                         <div class="card-body">
-                            <table class="w-full text-md text-left rtl:text-right text-gray-500 ">
+                            <table class="w-full text-md text-left rtl:text-right text-gray-500 tbl-modern">
                                 <thead class="text-xs text-gray-700 uppercase bg-gray-50  ">
                                     <tr>
                                         <th scope="col" class="px-6 py-3">

@@ -1,365 +1,305 @@
-@extends('admin.customize.base')
+@extends('admin.base')
+
+@section('title', 'Kustomisasi FAQ')
+
 @section('css')
-    <!--Regular Datatables CSS-->
-    <link href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.2/datatables.min.css" rel="stylesheet"
+        integrity="sha384-oy6ZmHnH9nTuDaccEOUPX5BSJbGKwDpz3u3XiFJBdNXDpAAZh28v/4zfMCU7o63p" crossorigin="anonymous">
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .faq-adm-pertanyaan {
+            font-weight: 600;
+            color: var(--adm-teks);
+            font-size: 14px;
+            line-height: 1.45;
+            margin-bottom: 4px;
+        }
+
+        .faq-adm-jawaban {
+            color: var(--adm-teks-2);
+            font-size: 13.5px;
+            line-height: 1.6;
+            max-height: 90px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            white-space: pre-line;
+        }
+
+        .faq-adm-jawaban-full {
+            max-height: none;
+            -webkit-line-clamp: unset;
+        }
+
+        .faq-adm-toggle-jawab {
+            display: inline-block;
+            font-size: 12px;
+            color: var(--adm-aksen);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 4px;
+        }
+
+        .faq-adm-toggle-jawab:hover {
+            text-decoration: underline;
+        }
+    </style>
 @endsection
 
-@section('content-customize')
-    @if (\Illuminate\Support\Facades\Session::has('success'))
-        <script>
-            Swal.fire({
-                icon: "success",
-                text: "{{ \Illuminate\Support\Facades\Session::get('success') }}"
-            })
-        </script>
-    @endif
-    @if (\Illuminate\Support\Facades\Session::has('failed'))
-        <script>
-            Swal.fire({
-                icon: "error",
-                text: "{{ \Illuminate\Support\Facades\Session::get('failed') }}"
-            })
-        </script>
-    @endif
+@section('content')
+    <div class="adm-halaman">
+        @include('admin.informasi.partials.notifikasi')
 
+        <x-admin.pengingat-halaman />
 
-    <div class="panel-container">
+        <x-admin.panel judul="Frequently Asked Questions (FAQ)" ikon="quiz"
+            deskripsi="Kelola daftar tanya jawab umum seputar BPKAD Kota Surakarta yang ditampilkan pada menu publik /faq."
+            tanpa-jarak>
 
-        <div class="card border">
-            <div class="card-body">
-                <div class="d-flex justify-content-between align-items-end mb-3">
-                    <h5 class="card-title mb-0">Data FAQ</h5>
-                    <button type="button" class=" bt-primary" data-bs-toggle="modal" data-bs-target="#modaltambahdata">
-                        <i class="bi bi-plus-circle me-2"></i> Tambah FAQ
-                    </button>
-                </div>
+            <x-slot:aksi>
+                <x-admin.tombol varian="garis" ikon="open_in_new" href="{{ route('faq') }}" target="_blank"
+                    rel="noopener">
+                    Lihat di Website
+                </x-admin.tombol>
+                <x-admin.tombol varian="utama" ikon="add" type="button" id="btn-tambah-faq">
+                    Tambah FAQ
+                </x-admin.tombol>
+            </x-slot:aksi>
 
+            <div class="p-3 p-md-4">
                 <div class="table-responsive">
-                    <table id="table" class="table table-striped">
-                        <thead class="table-light">
+                    <table class="table align-middle adm-tabel w-100" id="table-faq">
+                        <thead>
                             <tr>
-                                <th scope="col">#</th>
-                                <th scope="col">Question</th>
-                                <th scope="col">Answer</th>
-                                <th scope="col">Action</th>
+                                <th style="width: 50px;" class="text-center">#</th>
+                                <th style="width: 35%;">Pertanyaan</th>
+                                <th>Jawaban</th>
+                                <th style="width: 100px;" class="text-center">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody id="bodyFaq">
-                            <!-- Data FAQ will be injected here -->
+                        <tbody>
+                            {{-- DataTables Server-Side --}}
                         </tbody>
                     </table>
                 </div>
             </div>
-        </div>
 
-        <!-- Modal Tambah FAQ -->
-        <div class="modal fade" id="modaltambahdata" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">Tambah data FAQ</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <form method="post" onsubmit="return saveDataQuestion()" id="formQuestion">
-                        @csrf
-                        <input id="id" name="id" value="" type="hidden">
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                <label for="question" class="form-label">Question</label>
-                                <textarea id="question" name="question" rows="4" class="form-control" placeholder="Tulis Pertanyaan disini"></textarea>
-                            </div>
+        </x-admin.panel>
+    </div>
 
-                            <div class="mb-3">
-                                <label for="answer" class="form-label">Answer</label>
-                                <textarea id="answer" name="answer" rows="4" class="form-control" placeholder="Tulis Jawaban disini"></textarea>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-save me-2"></i> Simpan Data
-                            </button>
-                        </div>
-                    </form>
+    {{-- ======================================================== --}}
+    {{-- MODAL FORM TAMBAH / UBAH FAQ                             --}}
+    {{-- ======================================================== --}}
+    <div class="modal fade adm-modal" id="modalFormFaq" tabindex="-1" aria-labelledby="modalFormFaqJudul" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalFormFaqJudul">Tambah Data FAQ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
+                <form id="formFaq" method="POST" action="{{ route('customize.faq') }}">
+                    @csrf
+                    <input type="hidden" id="faq-id" name="id" value="">
+
+                    <div class="modal-body">
+                        {{-- Pertanyaan --}}
+                        <div class="mb-3">
+                            <label for="faq-question" class="form-label fw-semibold">Pertanyaan <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="faq-question" name="question" rows="3"
+                                placeholder="Contoh: Bagaimana Prosedur Penerbitan SP2D di BPKAD Kota Surakarta?" required></textarea>
+                            <div class="form-text">Tuliskan pertanyaan umum yang sering ditanyakan masyarakat atau OPD. Maksimal 500 karakter.</div>
+                        </div>
+
+                        {{-- Jawaban --}}
+                        <div class="mb-3">
+                            <label for="faq-answer" class="form-label fw-semibold">Jawaban Lengkap <span class="text-danger">*</span></label>
+                            <textarea class="form-control" id="faq-answer" name="answer" rows="6"
+                                placeholder="Tuliskan jawaban yang jelas dan informatif disini..." required></textarea>
+                            <div class="form-text">Tuliskan jawaban penjelasan. Baris baru (enter) akan otomatis dipertahankan di tampilan publik. Maksimal 5.000 karakter.</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <x-admin.tombol varian="garis" type="button" data-bs-dismiss="modal">Batal</x-admin.tombol>
+                        <x-admin.tombol varian="utama" ikon="save" type="submit" id="btn-submit-faq">Simpan</x-admin.tombol>
+                    </div>
+                </form>
             </div>
         </div>
-
-
     </div>
 @endsection
 
 @section('morejs')
     <script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.2/datatables.min.js"
-        integrity="sha384-F5wD4YVHPFcdPbOt91vfXz6ZUTjeWsy4mJlvR4duPvlQdnq704Bh6DxV1BJy3gA2" crossorigin="anonymous">
-    </script>
+        integrity="sha384-F5wD4YVHPFcdPbOt91vfXz6ZUTjeWsy4mJlvR4duPvlQdnq704Bh6DxV1BJy3gA2" crossorigin="anonymous"></script>
 
-    @if (\Illuminate\Support\Facades\Session::has('type'))
-        <script>
-            let type = "{{ \Illuminate\Support\Facades\Session::get('type') }}"
-            let el = document.getElementById(type + '-tab');
-            el.ariaSelected = 'true'
-        </script>
-    @endif
     <script>
-        let tabs = 1;
+        $(function () {
+            const modalFormFaq = bootstrap.Modal.getOrCreateInstance(document.getElementById('modalFormFaq'));
 
-        $(document).ready(function() {
-            datatable()
-        })
-
-        function resetModal() {
-            $('#modaltambahdata #id').val('')
-            $('#modaltambahdata #question').val('')
-            $('#modaltambahdata #answer').val('')
-        }
-        $(document).on('click', '#openmodaltambahdata', function() {
-            resetModal()
-            modalt.show();
-        })
-
-        function setTabs(x) {
-            tabs = x
-        }
-
-        function saveDataQuestion() {
-            console.log('asdasdas')
-            saveDataForm('Tahun Layanan', 'formQuestion', '{{ route('customize.faq') }}', afterSaveData)
-            return false;
-        }
-
-        function afterSaveData() {
-            modalt.hide()
-            $('#table').DataTable().ajax.reload()
-        }
-
-        async function saveDataForm(title, form, url, resposeSuccess, image = null) {
-            var form_data = new FormData($("#" + form)[0]);
-
-            Swal.fire({
-                title: title,
-                text: "Apa kamu yakin?",
-                icon: "info",
-                showCancelButton: true,
-                confirmButtonText: "Ya, simpan",
-                cancelButtonText: "Batal",
-            }).then(async (res) => {
-                if (res.isConfirmed) {
-                    if (image) {
-                        if ($("#" + image).val()) {
-                            let image1 = await handleImageUpload($("#" + image));
-                            form_data.append("profile", image1, image1.name);
-                        }
-                    }
-
-                    $.ajax({
-                        type: "POST",
-                        data: form_data,
-                        url: url ?? window.location.pathname,
-                        async: true,
-                        processData: false,
-                        contentType: false,
-                        headers: {
-                            Accept: "application/json",
-                        },
-                        success: function(data, textStatus, xhr) {
-                            if (xhr.status === 200) {
-                                Swal.fire({
-                                    icon: "success",
-                                    title: "Berhasil",
-                                    text: "Data berhasil disimpan!",
-                                    showConfirmButton: false,
-                                    timer: 1000
-                                }).then(() => {
-                                    // RESET FORM
-                                    $("#" + form).trigger("reset");
-                                    $("#" + form + " #id").val('');
-                                    $("#" + form + " #question").val('');
-                                    $("#" + form + " #answer").val('');
-
-                                    // TUTUP MODAL (pastikan ID-nya sesuai)
-                                    const modalElement = document.getElementById(
-                                        "modaltambahdata");
-                                    const modalInstance = bootstrap.Modal.getInstance(
-                                        modalElement);
-                                    if (modalInstance) modalInstance.hide();
-
-                                    // RELOAD
-                                    location.reload();
-                                });
-                            } else {
-                                Swal.fire("Gagal", data["msg"] || "Terjadi kesalahan", "error");
-                            }
-                        },
-                        error: function(error) {
-                            $("#progressbar").remove();
-                            let msg = "Terjadi kesalahan";
-                            try {
-                                let response = JSON.parse(error.responseText);
-                                msg = response?.errors ?
-                                    response.errors[Object.keys(response.errors)[0]][0] :
-                                    response?.message || response?.msg || msg;
-                            } catch (e) {
-                                console.log("Gagal parse error", e);
-                            }
-
-                            Swal.fire("Gagal", msg, "error");
-                        },
-                        xhr: function() {
-                            $("#progressbar").remove();
-                            $("#" + form).append(
-                                '<div id="progressbar" class="w-full bg-gray-200 rounded-full mt-2">' +
-                                '<div class="bg-blue-600 text-xs font-medium text-blue-100 text-center p-0.5 leading-none rounded-full"></div>' +
-                                '</div>'
-                            );
-                            var xhr = new window.XMLHttpRequest();
-                            xhr.upload.addEventListener("progress", function(evt) {
-                                if (evt.lengthComputable) {
-                                    var percentComplete = (evt.loaded / evt.total) *
-                                        100;
-                                    $("#progressbar div")
-                                        .attr("style", "width:" + percentComplete + "%")
-                                        .html(parseInt(percentComplete) + "%");
-                                    if (percentComplete === 100) {
-                                        $("#progressbar div").addClass("bg-success");
-                                    }
-                                }
-                            }, false);
-                            return xhr;
-                        },
-                        complete: function() {
-                            $("#progressbar").remove();
-                        },
-                    });
-                }
-            });
-            return false;
-        }
-
-
-
-
-        function datatable() {
-            $('#table').DataTable({
+            // ========================================================
+            // 1. DATATABLES INITIALIZATION
+            // ========================================================
+            const table = $('#table-faq').DataTable({
                 processing: true,
                 serverSide: true,
-                responsive: true,
-                rowReorder: {
-                    selector: 'td:nth-child(2)'
-                },
                 ajax: '{{ route('customize.faq.datatable') }}',
-                rowCallback: function(row, data, displayIndex, displayIndexFull) {
-                    // info() → { start : index baris pertama di halaman }
-                    const pageInfo = this.api().page.info();
-                    const number = pageInfo.start + displayIndex + 1; // 1‑based
-                    $('td:eq(0)', row).html(number); // kolom pertama
-                },
-                columns: [{
-                        className: "",
-                        orderable: false,
-                        defaultContent: "",
-                        searchable: false
-                    },
+                language: Object.assign({}, window.ADM_DT_BAHASA, {
+                    searchPlaceholder: 'Cari pertanyaan atau jawaban FAQ...',
+                    emptyTable: 'Belum ada data FAQ.'
+                }),
+                layout: window.ADM_DT_TATA,
+                columns: [
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'text-center text-muted small' },
                     {
                         data: 'question',
                         name: 'question',
-                        orderable: true
+                        render: function (data) {
+                            return '<div class="faq-adm-pertanyaan">' + data + '</div>';
+                        }
                     },
                     {
                         data: 'answer',
                         name: 'answer',
-                        orderable: true,
-                    },
-                    {
-                        data: 'id',
-                        orderable: false,
-                        searchable: false,
-                        render(data, x, row) {
-                            return '<div class="actionButtonContainer">' +
-                                '<a href="#!" id="editData" data-id="' + row.id + '" data-question="' + row
-                                .question + '" data-answer="' + row.answer +
-                                '" class="editbutton mr-2">Ubah</a>' +
-                                '<a href="#" id="deleteData" data-id="' + row.id + '" data-question="' + row
-                                .question + '" data-answer="' + row.answer + '" ' +
-                                '  class="deletebutton">Hapus</a>' +
-                                '</div>';
+                        render: function (data) {
+                            if (!data) return '<span class="text-muted">-</span>';
+                            const isLong = data.length > 180;
+                            let html = '<div class="faq-adm-jawaban">' + data + '</div>';
+                            if (isLong) {
+                                html += '<a href="javascript:void(0)" class="faq-adm-toggle-jawab">Selengkapnya</a>';
+                            }
+                            return html;
                         }
                     },
-                ]
-            })
-        }
+                    { data: 'aksi', name: 'aksi', orderable: false, searchable: false, className: 'text-center' }
+                ],
+                order: [[0, 'desc']]
+            });
 
-        const modalTambahData = new bootstrap.Modal(
-            document.getElementById('modaltambahdata'), {
-                backdrop: 'static', // ⬅ tak bisa ditutup klik luar (opsional)
-                keyboard: false // ⬅ tak bisa ditutup ESC (opsional)
-            }
-        );
+            // Toggle baca selengkapnya pada jawaban panjang
+            $(document).on('click', '.faq-adm-toggle-jawab', function (e) {
+                e.preventDefault();
+                const wrap = $(this).prev('.faq-adm-jawaban');
+                if (wrap.hasClass('faq-adm-jawaban-full')) {
+                    wrap.removeClass('faq-adm-jawaban-full');
+                    $(this).text('Selengkapnya');
+                } else {
+                    wrap.addClass('faq-adm-jawaban-full');
+                    $(this).text('Tutup');
+                }
+            });
 
-        $(document).on('click', '#editData', function(e) {
-            e.preventDefault(); // jaga‑jaga kalau tombol link
+            // ========================================================
+            // 2. MODAL TAMBAH & UBAH
+            // ========================================================
+            $('#btn-tambah-faq').on('click', function () {
+                $('#formFaq')[0].reset();
+                $('#faq-id').val('');
+                $('#modalFormFaqJudul').text('Tambah Data FAQ');
+                modalFormFaq.show();
+            });
 
-            //  Ambil data dari atribut HTML
-            const id = $(this).data('id');
-            const question = $(this).data('question');
-            const answer = $(this).data('answer');
+            $(document).on('click', '.btn-edit-faq', function () {
+                const id = $(this).data('id');
+                const question = $(this).data('question');
+                const answer = $(this).data('answer');
 
-            //  Isi field form pada modal
-            $('#modaltambahdata #id').val(id);
-            $('#modaltambahdata #question').val(question);
-            $('#modaltambahdata #answer').val(answer);
+                $('#formFaq')[0].reset();
+                $('#faq-id').val(id);
+                $('#modalFormFaqJudul').text('Ubah Data FAQ');
+                $('#faq-question').val(question);
+                $('#faq-answer').val(answer);
 
-            //  Tampilkan modal Bootstrap
-            modalTambahData.show();
-        });
+                modalFormFaq.show();
+            });
 
+            // Submit Form via AJAX
+            $('#formFaq').on('submit', function (e) {
+                e.preventDefault();
+                const btn = $('#btn-submit-faq');
+                btn.prop('disabled', true);
 
-        // hapus FAQ (versi Swal + reload halaman setelah sukses)
-        $(document).on('click', '#deleteData', function(e) {
-            e.preventDefault();
-
-            const id = $(this).data('id');
-            const text = $(this).data('name') ? `“${$(this).data('name')}”` : 'data ini';
-
-            Swal.fire({
-                title: 'Hapus Data',
-                text: `Yakin ingin menghapus ${text} ?`,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Ya, hapus!',
-                cancelButtonText: 'Batal',
-                focusConfirm: false
-            }).then(result => {
-                if (!result.isConfirmed) return; // batal → tidak lakukan apa‑apa
-
-                $.post(`/admin/kustomisasi-faq/destroy/${id}`, {
-                        _token: '{{ csrf_token() }}'
-                    })
-                    .done(() => {
+                $.ajax({
+                    url: $(this).attr('action'),
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    success: function (res) {
+                        modalFormFaq.hide();
                         Swal.fire({
-                            title: 'Berhasil',
-                            text: 'Data telah dihapus.',
                             icon: 'success',
-                            timer: 1000,
+                            title: 'Berhasil',
+                            text: res.message || 'Data FAQ berhasil disimpan.',
+                            timer: 1200,
                             showConfirmButton: false
                         }).then(() => {
-                            // jika memakai DataTable, pakai draw(); kalau tidak → reload halaman
-                            if ($.fn.DataTable && $('#table').length) {
-                                $('#table').DataTable().ajax.reload(null,
-                                    false); // tanpa reset paging
-                            } else {
-                                location.reload();
+                            table.ajax.reload(null, false);
+                        });
+                    },
+                    error: function (xhr) {
+                        let msg = 'Gagal menyimpan data FAQ.';
+                        if (xhr.responseJSON?.message) {
+                            msg = xhr.responseJSON.message;
+                        } else if (xhr.responseJSON?.errors) {
+                            const errs = Object.values(xhr.responseJSON.errors).flat();
+                            msg = errs.join('<br>');
+                        }
+                        Swal.fire({ icon: 'error', title: 'Gagal', html: msg });
+                    },
+                    complete: function () {
+                        btn.prop('disabled', false);
+                    }
+                });
+            });
+
+            // ========================================================
+            // 3. HAPUS FAQ
+            // ========================================================
+            $(document).on('click', '.btn-drop-faq', function () {
+                const id = $(this).data('id');
+                const question = $(this).data('question');
+
+                Swal.fire({
+                    title: 'Hapus FAQ?',
+                    html: `Pertanyaan <strong>"${question}"</strong> akan dihapus permanen.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    confirmButtonColor: '#dc2626'
+                }).then(res => {
+                    if (res.isConfirmed) {
+                        $.ajax({
+                            url: `/admin/kustomisasi-faq/destroy/${id}`,
+                            type: 'POST',
+                            data: { _token: '{{ csrf_token() }}' },
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            success: function (resp) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Terhapus',
+                                    text: resp.message || 'Data FAQ berhasil dihapus.',
+                                    timer: 1200,
+                                    showConfirmButton: false
+                                }).then(() => {
+                                    table.ajax.reload(null, false);
+                                });
+                            },
+                            error: function (xhr) {
+                                let msg = 'Gagal menghapus data FAQ.';
+                                if (xhr.responseJSON?.message) {
+                                    msg = xhr.responseJSON.message;
+                                }
+                                Swal.fire({ icon: 'error', title: 'Gagal', text: msg });
                             }
                         });
-                    })
-                    .fail(err => {
-                        Swal.fire({
-                            title: 'Gagal',
-                            text: err.responseJSON?.message || 'Terjadi kesalahan.',
-                            icon: 'error'
-                        });
-                    });
+                    }
+                });
             });
+
         });
     </script>
 @endsection

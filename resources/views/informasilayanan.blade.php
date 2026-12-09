@@ -8,11 +8,11 @@
                 <a class="font-bold text-white">Informasi Layanan bpkad surakarta</a>
             </div>
         </div>
-        <img class="background-image" src="{{ asset('assets/local/layanan.png') }}" alt="Background" />
+        <img class="background-image" src="{{ asset('assets/local/layanan.png') }}" alt="" />
     </div>
 
     <section class="visi-misi-section">
-        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="Aspirasi Image" />
+        <img class="background" src="{{ asset('assets/local/ornament2.png') }}" alt="" />
 
         <div class="container">
             <div class="visi-misi-wrapper">
@@ -24,12 +24,18 @@
                     <div class="card-visimisi ">
                         <div class="card-header">Informasi Layanan</div>
                         <div class="card-body">
-                            <div class="w-full text-center">
-                                <a id="aImage" target="_blank">
-                                    <img id="srcImg" src="{{ $data ? $data->url : '' }}"
-                                        class="  object-cover w-[80%] mx-auto " />
-                                </a>
-                            </div>
+                            @if ($data && $data->url)
+                                <div class="sk-wadah mx-auto" style="width: min(100%, 80%); --sk-tinggi: 420px"
+                                    data-sk-label="Memuat informasi layanan...">
+                                    <a id="aImage" href="{{ $data->url }}" target="_blank" rel="noopener"
+                                        title="Buka gambar ukuran penuh">
+                                        <img id="srcImg" src="{{ $data->url }}" class="block w-full h-auto"
+                                            alt="Informasi Layanan BPKAD Kota Surakarta" />
+                                    </a>
+                                </div>
+                            @else
+                                <p class="sk-kosong">Informasi layanan belum tersedia.</p>
+                            @endif
                         </div>
                     </div>
                 </div>

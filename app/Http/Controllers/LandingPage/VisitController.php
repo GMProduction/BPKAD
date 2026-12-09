@@ -11,18 +11,17 @@ class VisitController extends Controller
 {
     public function store(Request $request)
     {
-        $today = Carbon::today()->toDateString();
         $ip = $request->ip();
 
-        // Cek apakah IP hari ini sudah tercatat
+        // Cek apakah IP hari ini sudah tercatat (tabel visits tidak punya kolom visit_date)
         $existingVisit = Visit::where('ip_address', $ip)
-            ->where('visit_date', $today)
-            ->first();
+            ->whereDate('created_at', Carbon::today())
+            ->exists();
 
         if (!$existingVisit) {
             Visit::create([
+                'page' => '/track-visit',
                 'ip_address' => $ip,
-                'visit_date' => $today,
             ]);
         }
 

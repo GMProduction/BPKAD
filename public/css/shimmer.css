@@ -1,0 +1,108 @@
+/* ==========================================================================
+   Shimmer saat memuat (global)
+   - img.sk-memuat   : setiap gambar yang sedang dimuat (otomatis oleh script di base.blade.php)
+   - .sk-wadah       : pembungkus gambar besar / iframe; tampil kotak shimmer berlabel
+                       sampai isi di dalamnya selesai dimuat (kelas .siap ditambahkan otomatis)
+     Atribut opsional: data-sk-label="Memuat dokumen..."  style="--sk-tinggi: 420px"
+   ========================================================================== */
+
+@keyframes sk-kilau {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+img.sk-memuat {
+    background-color: #eef1f5;
+    background-image: linear-gradient(90deg, #eef1f5 25%, #f8fafc 50%, #eef1f5 75%);
+    background-size: 200% 100%;
+    animation: sk-kilau 1.2s ease-in-out infinite;
+}
+
+/* ---------- Pembungkus gambar besar / iframe ---------- */
+.sk-wadah {
+    position: relative;
+}
+
+.sk-wadah:not(.siap) {
+    min-height: var(--sk-tinggi, 320px);
+}
+
+.sk-lapis {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: 18px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #eef1f5 25%, #f8fafc 50%, #eef1f5 75%);
+    background-size: 200% 100%;
+    animation: sk-kilau 1.2s ease-in-out infinite;
+    color: #6b7280;
+    font-size: 14px;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility .35s ease;
+}
+
+.sk-wadah.siap>.sk-lapis {
+    opacity: 0;
+    visibility: hidden;
+    animation: none;
+}
+
+.sk-wadah>img,
+.sk-wadah>a>img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Gambar/iframe disembunyikan halus sampai siap, lalu fade in */
+.sk-wadah img,
+.sk-wadah iframe {
+    transition: opacity .4s ease;
+}
+
+.sk-wadah:not(.siap) img,
+.sk-wadah:not(.siap) iframe {
+    opacity: 0;
+}
+
+.sk-kosong {
+    margin: 0;
+    padding: 40px 16px;
+    text-align: center;
+    color: #6b7280;
+}
+
+/* Versi gelap untuk footer */
+.ft img.sk-memuat,
+.ft .sk-lapis {
+    background-color: rgba(255, 255, 255, .06);
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, .05) 25%, rgba(255, 255, 255, .14) 50%, rgba(255, 255, 255, .05) 75%);
+    background-size: 200% 100%;
+    color: rgba(255, 255, 255, .6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    img.sk-memuat,
+    .sk-lapis {
+        animation: none;
+    }
+
+    .sk-lapis,
+    .sk-wadah img,
+    .sk-wadah iframe {
+        transition: none;
+    }
+}

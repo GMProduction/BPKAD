@@ -9,11 +9,11 @@
     <x-panel-content title="Produk Hukum Perda" cardStyle="margin-bottom: 10px; margin-top: 50px;">
 
 
-        <div class="bg-white p-10  sm:w-[80%] w-[95%] mx-auto shadow-md mb-6 transform transition duration-500">
+        <div class="panel-isi">
             <div class="w-full text-center">
 
                 <div class="relative overflow-x-auto shadow-md sm:rounded-lg">
-                    <table class="w-full text-md text-left text-gray-500 ">
+                    <table class="w-full text-md text-left text-gray-500 tbl-modern">
                         <thead class="text-xs text-gray-700 uppercase bg-gray-50  ">
                             <tr>
                                 <th scope="col" class="px-6 py-3">

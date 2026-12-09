@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-label="Tidak ada gambar">
+  <rect width="800" height="450" fill="#eef1f5"/>
+  <rect x="1" y="1" width="798" height="448" fill="none" stroke="#d5dbe3" stroke-width="2"/>
+  <g transform="translate(400 190)" fill="none" stroke="#9aa5b4" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="-80" y="-60" width="160" height="120" rx="14"/>
+    <circle cx="-32" cy="-20" r="14"/>
+    <path d="M-80 42 L-28 -6 L10 30 L36 8 L80 46"/>
+    <path d="M-100 -80 L100 80" stroke="#eef1f5" stroke-width="26"/>
+    <path d="M-100 -80 L100 80"/>
+  </g>
+  <text x="400" y="320" text-anchor="middle" font-family="Poppins, Verdana, Arial, sans-serif" font-size="30" font-weight="600" fill="#6b7685">Tidak ada gambar</text>
+</svg>

@@ -1,0 +1,441 @@
+/* ==========================================================================
+   Halaman login admin (/auth) — prefix: mk-
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body.mk {
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #1f2937;
+    background:
+        radial-gradient(900px 500px at 0% 0%, rgba(255, 68, 0, .08), transparent 60%),
+        radial-gradient(800px 500px at 100% 100%, rgba(11, 58, 110, .10), transparent 60%),
+        #f3f5f9;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.mk-kartu {
+    width: 100%;
+    max-width: 1040px;
+    min-height: 600px;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, .12), 0 2px 8px rgba(15, 23, 42, .05);
+}
+
+/* ---------- Sisi gambar ---------- */
+.mk-gambar {
+    position: relative;
+    background: #0b3a6e;
+    overflow: hidden;
+}
+
+.mk-gambar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 30%;
+}
+
+.mk-gambar::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(9, 5, 65, .05) 30%, rgba(9, 5, 65, .88) 100%);
+}
+
+.mk-gambar-teks {
+    position: absolute;
+    left: 36px;
+    right: 36px;
+    bottom: 34px;
+    z-index: 1;
+    color: #fff;
+}
+
+.mk-lencana {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .16);
+    border: 1px solid rgba(255, 255, 255, .25);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    backdrop-filter: blur(4px);
+}
+
+.mk-lencana svg {
+    width: 14px;
+    height: 14px;
+}
+
+.mk-gambar-teks h2 {
+    margin: 14px 0 6px;
+    font-size: 26px;
+    line-height: 1.25;
+    font-weight: 700;
+}
+
+.mk-gambar-teks p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, .82);
+    max-width: 380px;
+}
+
+/* ---------- Sisi form ---------- */
+.mk-form-sisi {
+    display: flex;
+    flex-direction: column;
+    padding: 40px 52px 28px;
+}
+
+.mk-kembali {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+    text-decoration: none;
+    padding: 6px 10px 6px 6px;
+    border-radius: 8px;
+    transition: color .2s ease, background .2s ease;
+}
+
+.mk-kembali:hover {
+    color: #ff4400;
+    background: #fff4ef;
+}
+
+.mk-kembali svg {
+    width: 16px;
+    height: 16px;
+}
+
+.mk-isi {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 380px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 0;
+}
+
+/* Logo: tinggi tetap, lebar mengikuti proporsi asli (tidak gepeng) */
+.mk-logo {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.mk-logo img {
+    display: block;
+    height: 52px;
+    width: auto;
+    max-width: 120px;
+    object-fit: contain;
+    flex: none;
+}
+
+.mk-logo .mk-pemisah {
+    width: 1px;
+    height: 36px;
+    background: #e5e7eb;
+}
+
+.mk-isi h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #0b3a6e;
+    line-height: 1.3;
+}
+
+.mk-isi .mk-sub {
+    margin: 0 0 26px;
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.6;
+}
+
+/* Pesan gagal */
+.mk-alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    font-size: 13.5px;
+    line-height: 1.5;
+}
+
+.mk-alert svg {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+}
+
+.mk-alert strong {
+    display: block;
+    font-weight: 600;
+}
+
+/* Field */
+.mk-field {
+    margin-bottom: 18px;
+}
+
+.mk-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.mk-input {
+    position: relative;
+}
+
+.mk-input>svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    pointer-events: none;
+    transition: color .2s ease;
+}
+
+.mk-input input {
+    width: 100%;
+    height: 48px;
+    padding: 0 44px 0 44px;
+    border: 1px solid #d5dbe3;
+    border-radius: 12px;
+    background: #f8fafc;
+    font-family: inherit;
+    font-size: 15px;
+    color: #0f172a;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.mk-input input::placeholder {
+    color: #94a3b8;
+}
+
+.mk-input input:focus {
+    border-color: #ff4400;
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(255, 68, 0, .12);
+}
+
+.mk-input:focus-within>svg {
+    color: #ff4400;
+}
+
+.mk-lihat {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.mk-lihat:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.mk-lihat svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* atribut hidden tidak berlaku otomatis pada elemen SVG */
+.mk-lihat svg[hidden] {
+    display: none;
+}
+
+.mk-lihat:focus-visible,
+.mk-tombol:focus-visible,
+.mk-kembali:focus-visible {
+    outline: 3px solid #ffbf00;
+    outline-offset: 2px;
+}
+
+.mk-caps {
+    margin: 6px 0 0;
+    font-size: 12px;
+    color: #b45309;
+}
+
+/* Tombol */
+.mk-tombol {
+    width: 100%;
+    height: 50px;
+    margin-top: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 12px;
+    background: #ff4400;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 68, 0, .25);
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.mk-tombol:hover {
+    background: #e03c00;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(255, 68, 0, .3);
+}
+
+.mk-tombol svg {
+    width: 18px;
+    height: 18px;
+}
+
+.mk-tombol[disabled] {
+    opacity: .75;
+    cursor: progress;
+    transform: none;
+}
+
+.mk-putar {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255, 255, 255, .4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: mk-putar .8s linear infinite;
+}
+
+@keyframes mk-putar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.mk-kaki {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 860px) {
+    body.mk {
+        padding: 16px;
+        align-items: flex-start;
+    }
+
+    .mk-kartu {
+        grid-template-columns: 1fr;
+        min-height: 0;
+    }
+
+    .mk-gambar {
+        height: 200px;
+    }
+
+    .mk-gambar-teks {
+        left: 22px;
+        right: 22px;
+        bottom: 18px;
+    }
+
+    .mk-gambar-teks h2 {
+        font-size: 20px;
+        margin-top: 10px;
+    }
+
+    .mk-gambar-teks p {
+        display: none;
+    }
+
+    .mk-form-sisi {
+        padding: 20px 22px 22px;
+    }
+
+    .mk-isi {
+        padding: 16px 0 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .mk-tombol,
+    .mk-input input,
+    .mk-kembali {
+        transition: none;
+    }
+
+    .mk-putar {
+        animation-duration: 2s;
+    }
+}

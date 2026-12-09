@@ -8,7 +8,7 @@
                 <a class="font-bold text-white">Survey Kepuasan Masyarakat bpkad surakarta</a>
             </div>
         </div>
-        <img class="background-image" src="{{ asset('assets/local/layanan.png') }}" alt="Background" />
+        <img class="background-image" src="{{ asset('assets/local/layanan.png') }}" alt="" />
     </div>
 
 
@@ -34,7 +34,7 @@
                                 <a class="bg-white shadow rounded-lg overflow-hidden block " style="text-decoration: none"
                                     href="{{ $item->$quarterField }}" target="_blank">
                                     {{-- Gambar --}}
-                                    <img src="{{ $item->$quarterField }}" alt="Gambar {{ $item->$quarterField }}"
+                                    <img src="{{ $item->$quarterField }}" alt="Hasil Survei Kepuasan Masyarakat {{ $triwulanText }} Tahun {{ $item->year }}"
                                         class="w-full h-62 object-cover">
 
                                     <div class="p-2">
@@ -49,7 +49,7 @@
                                     href="https://appbagor.surakarta.go.id/sop/skm/instrumen/isi/62" target="_blank">
                                     {{-- Gambar --}}
                                     <img src="{{ asset('assets/local/no_survey.png') }}"
-                                        alt="Gambar {{ $item->$quarterField }}" class="w-full h-62 object-cover">
+                                        alt="Hasil Survei Kepuasan Masyarakat {{ $triwulanText }} Tahun {{ $item->year }}" class="w-full h-62 object-cover">
 
                                     <div class="p-2">
                                         <p class="text-gray-600 flex justify-center items-center font-bold mb-0">

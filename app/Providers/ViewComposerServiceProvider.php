@@ -10,10 +10,13 @@ class ViewComposerServiceProvider extends ServiceProvider
 {
     public function boot()
     {
-        View::composer('*', function ($view) {
+        // Hanya layout 'base' yang menampilkan statistik (sebelumnya '*' = query diulang di setiap view/komponen)
+        View::composer('base', function ($view) {
             $todayVisitors = Visit::whereDate('created_at', today())->count();
             $yesterday = Visit::whereDate('created_at', today()->subDay())->count();
-            $thisMonth = Visit::whereMonth('created_at', today()->month)->count();
+            $thisMonth = Visit::whereYear('created_at', today()->year)
+                ->whereMonth('created_at', today()->month)
+                ->count();
             $totalVisitors = Visit::count();
 
 

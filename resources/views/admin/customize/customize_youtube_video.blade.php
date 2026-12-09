@@ -1,175 +1,161 @@
 @extends('admin.customize.base')
 
-@section('head')
-    <script src="https://cdn.jsdelivr.net/gh/alpinejs/alpine@v2.8.2/dist/alpine.min.js" defer></script>
-@endsection
+@section('judul', 'Video YouTube')
 
 @section('css')
-    <link href="https://cdn.datatables.net/1.10.19/css/jquery.dataTables.min.css" rel="stylesheet">
-    <!--Responsive Extension Datatables CSS-->
-    <link href="https://cdn.datatables.net/responsive/2.2.3/css/responsive.dataTables.min.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.2/datatables.min.css" rel="stylesheet"
+          integrity="sha384-oy6ZmHnH9nTuDaccEOUPX5BSJbGKwDpz3u3XiFJBdNXDpAAZh28v/4zfMCU7o63p" crossorigin="anonymous">
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .yt-thumb-box {
+            position: relative;
+            width: 96px;
+            aspect-ratio: 16 / 9;
+            border-radius: 8px;
+            background: #0f172a;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .1);
+            flex-shrink: 0;
+        }
+
+        .yt-thumb-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .2s ease;
+        }
+
+        .yt-thumb-box:hover img {
+            transform: scale(1.06);
+        }
+
+        .yt-play-icon {
+            position: absolute;
+            font-size: 26px;
+            color: rgba(255, 255, 255, .9);
+            text-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+            pointer-events: none;
+        }
+
+        .yt-thumb-box--kosong {
+            background: #f1f5f9;
+            color: #94a3b8;
+        }
+
+        .yt-thumb-box--kosong .material-symbols-outlined {
+            font-size: 28px;
+        }
+    </style>
 @endsection
 
 @section('content-customize')
-    <div class="panel-container">
+    <div class="adm-halaman">
+        @include('admin.informasi.partials.notifikasi')
 
+        <x-admin.pengingat-halaman />
 
-        @if (\Illuminate\Support\Facades\Session::has('failed'))
-            <div class="alert alert-danger" role="alert">
-                <span class="font-medium">Gagal!</span>
-                {{ \Illuminate\Support\Facades\Session::get('failed') }}
-            </div>
-        @endif
-        @if (\Illuminate\Support\Facades\Session::has('success'))
-            <div class="alert alert-success" role="alert">
-                <span class="font-medium">Berhasil!</span> {{ \Illuminate\Support\Facades\Session::get('success') }}
-            </div>
-        @endif
-        <div class="panel bg-white border">
-            <div class="flex justify-between mb-3 items-end">
-                <p class=" font-semibold">Aplikasi Video Youtube</p>
-                <button type="button" onclick="location.href='{{ route('customize.youtube.form') }}'"
-                    class="ml-auto bt-primary">
-                    <span class="material-symbols-outlined me-2">add</span>
+        <x-admin.panel judul="Video YouTube" ikon="smart_display"
+            deskripsi="Kelola daftar video YouTube BPKAD Kota Surakarta yang ditampilkan pada galeri pemutar video di halaman Beranda.">
+            <x-slot:aksi>
+                <x-admin.tombol varian="garis" ikon="open_in_new" href="{{ url('/#video') }}" target="_blank" rel="noopener">
+                    Lihat di Website
+                </x-admin.tombol>
+                <x-admin.tombol varian="utama" ikon="add" href="{{ route('customize.youtube.form') }}">
                     Tambah Video
-                </button>
-            </div>
-            <div class="overflow-x-auto relative shadow-sm ">
-                <table id="table" class="w-full text-md text-left text-gray-500  ">
-                    <thead class="text-xs text-gray-700 uppercase bg-gray-50 ">
+                </x-admin.tombol>
+            </x-slot:aksi>
+
+            <div class="table-responsive">
+                <table id="table-yt" class="table adm-tabel align-middle mb-0" style="width:100%">
+                    <thead>
                         <tr>
-                            <th scope="col" class="py-3 px-6">
-                                #
-                            </th>
-                            <th scope="col" class="py-3 px-6">
-                                Url
-                            </th>
-                            <th scope="col" class="py-3 px-6">
-                                <span class="sr-only">Aksi</span>
-                            </th>
+                            <th scope="col" class="adm-kol-no">#</th>
+                            <th scope="col" style="width: 110px;">Thumbnail</th>
+                            <th scope="col">ID &amp; Tautan Embed Video</th>
+                            <th scope="col" class="adm-kol-aksi text-end">Aksi</th>
                         </tr>
                     </thead>
-                    {{--                    <tbody> --}}
-                    {{--                        <tr class="bg-white border-b "> --}}
-                    {{--                            <th class="text-center"> --}}
-                    {{--                                1 --}}
-                    {{--                            </th> --}}
-                    {{--                            <th scope="row" class="py-4 px-6 font-medium text-gray-900 "> --}}
-                    {{--                                1.500 Orang Bersih-Bersih Kawasan Sriwedari Solo, Alat Berat Ikut Dikerahkan --}}
-                    {{--                                1.500 Orang Bersih-Bersih Kawasan Sriwedari Solo, Alat Berat Ikut Dikerahkan --}}
-                    {{--                                1.500 Orang Bersih-Bersih Kawasan Sriwedari Solo, Alat Berat Ikut Dikerahkan --}}
-                    {{--                            </th> --}}
-                    {{--                            <th scope="row" class="py-4 px-6 font-medium text-gray-900 whitespace-nowrap "> --}}
-                    {{--                                10 November 2022 --}}
-                    {{--                            </th> --}}
-                    {{--                            <td class="py-4 px-6 text-right whitespace-nowrap"> --}}
-                    {{--                                <a href="#" data-modal-toggle="modalEdit" onclick="" --}}
-                    {{--                                    class="font-medium text-blue-600  button-link bg-blue-100">Ubah</a> --}}
-
-                    {{--                                    <a href="#" data-modal-toggle="modalEdit" --}}
-                    {{--                                    class="font-medium text-red-700  button-link bg-red-100">Hapus</a> --}}
-                    {{--                            </td> --}}
-                    {{--                        </tr> --}}
-                    {{--                    </tbody> --}}
+                    <tbody></tbody>
                 </table>
             </div>
-        </div>
+        </x-admin.panel>
     </div>
 @endsection
 
 @section('morejs')
-    <script type="text/javascript" src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.2/datatables.min.js"
+            integrity="sha384-F5wD4YVHPFcdPbOt91vfXz6ZUTjeWsy4mJlvR4duPvlQdnq704Bh6DxV1BJy3gA2" crossorigin="anonymous"></script>
 
-    <!--Datatables -->
-    <script src="https://cdn.datatables.net/1.10.19/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/responsive/2.2.3/js/dataTables.responsive.min.js"></script>
     <script>
-        let dataUrl = '{{ route('customize.youtube.datatable') }}';
-        $(document).ready(function() {
-
-            // .columns.adjust()
-            // .responsive.recalc();
-            datatable()
-        });
-
-        function datatable() {
-            $('#table').DataTable({
+        $(function() {
+            const table = $('#table-yt').DataTable({
                 processing: true,
                 serverSide: true,
-                responsive: true,
-                rowReorder: {
-                    selector: 'td:nth-child(2)'
-                },
-                ajax: dataUrl,
-                fnRowCallback: function(
-                    nRow,
-                    aData,
-                    iDisplayIndex,
-                    iDisplayIndexFull
-                ) {
-                    // debugger;
-                    var numStart = this.fnPagingInfo().iStart;
-                    var index = numStart + iDisplayIndexFull + 1;
-                    // var index = iDisplayIndexFull + 1;
-                    $("td:first", nRow).html(index);
-                    return nRow;
-                },
-                columns: [{
-                        className: "",
-                        orderable: false,
-                        defaultContent: "",
-                        searchable: false
-                    },
-                    {
-                        data: 'url',
-                        name: 'url',
-                        orderable: true
-                    },
-                    {
-                        data: 'action',
-                        name: 'action',
-                        orderable: false,
-                        searchable: false
-                    },
+                ajax: @json(route('customize.youtube.datatable')),
+                language: Object.assign({}, window.ADM_DT_BAHASA, {
+                    searchPlaceholder: 'Cari tautan video...'
+                }),
+                layout: window.ADM_DT_TATA,
+                columns: [
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, className: 'adm-kol-no' },
+                    { data: 'thumbnail_preview', name: 'thumbnail_preview', orderable: false, searchable: false },
+                    { data: 'video_info', name: 'url', orderable: true },
+                    { data: 'action', name: 'action', orderable: false, searchable: false, className: 'adm-kol-aksi text-end' }
                 ]
-            })
-        }
-
-        $(document).on('click', '#deleteData', function() {
-            let id = $(this).data('id');
-            let name = $(this).data('name');
-            let data = {
-                '_token': '{{ csrf_token() }}'
-            }
-            Swal.fire({
-                title: 'Konfirmasi',
-                icon: 'info',
-                text: 'Yakin ingin menghapus data  ?',
-                showCloseButton: true,
-                showCancelButton: true,
-                focusConfirm: false,
-            }).then(async function(result) {
-                if (result.isConfirmed) {
-                    let res = await $.post('/admin/kustomisasi-video-youtube/destroy/' + id, data)
-                    window.location.reload()
-                }
             });
 
-        })
+            // Konfirmasi Hapus Video
+            $(document).on('click', '.btn-hapus-video', function(e) {
+                e.preventDefault();
+                const btn = $(this);
+                const url = btn.data('url');
 
-        jQuery.fn.dataTableExt.oApi.fnPagingInfo = function(oSettings) {
-            return {
-                "iStart": oSettings._iDisplayStart,
-                "iEnd": oSettings.fnDisplayEnd(),
-                "iLength": oSettings._iDisplayLength,
-                "iTotal": oSettings.fnRecordsTotal(),
-                "iFilteredTotal": oSettings.fnRecordsDisplay(),
-                "iPage": oSettings._iDisplayLength === -1 ?
-                    0 : Math.ceil(oSettings._iDisplayStart / oSettings._iDisplayLength),
-                "iTotalPages": oSettings._iDisplayLength === -1 ?
-                    0 : Math.ceil(oSettings.fnRecordsDisplay() / oSettings._iDisplayLength)
-            };
-        };
+                Swal.fire({
+                    title: 'Hapus Video YouTube?',
+                    text: 'Video ini akan dihapus dari pemutar video di halaman Beranda website.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ff4400',
+                    cancelButtonColor: '#64748b',
+                    confirmButtonText: 'Ya, Hapus',
+                    cancelButtonText: 'Batal',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        btn.prop('disabled', true);
+                        $.ajax({
+                            url: url,
+                            type: 'POST',
+                            data: {
+                                _token: '{{ csrf_token() }}'
+                            },
+                            success: function(res) {
+                                table.ajax.reload(null, false);
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Terhapus',
+                                    text: res.message || 'Video YouTube berhasil dihapus.',
+                                    timer: 1600,
+                                    showConfirmButton: false
+                                });
+                            },
+                            error: function(xhr) {
+                                btn.prop('disabled', false);
+                                const msg = xhr.responseJSON?.message || 'Terjadi kesalahan saat menghapus data.';
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Gagal',
+                                    text: msg
+                                });
+                            }
+                        });
+                    }
+                });
+            });
+        });
     </script>
 @endsection

@@ -87,6 +87,7 @@ class ArticleController extends Controller
     public function articles()
     {
         return Article::orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
             ->skip(1)
             ->take(6)
             ->get();
@@ -94,8 +95,9 @@ class ArticleController extends Controller
 
     public function loadMoreArticles(Request $request)
     {
-        $offset = $request->input('offset', 1); // default 1 karena 1 artikel pertama sudah ditampilkan
+        $offset = max(0, (int) $request->input('offset', 1)); // default 1 karena 1 artikel pertama sudah ditampilkan
         return Article::orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
             ->skip($offset)
             ->take(6)
             ->get();
@@ -111,6 +113,7 @@ class ArticleController extends Controller
     public function firstarticle()
     {
         return Article::orderBy('date', 'desc')
+            ->orderBy('id', 'desc')
             ->first();
     }
 

@@ -20,12 +20,12 @@
             <a class="sm:font-bold text-white w-[70%] block mx-auto sm:text-md text-md font-light">Bidang </a>
         </div>
     </div>
-    <img class="absolute z-[-2] w-[100%]  h-[350px] object-cover top-0 left-0" src="{{ asset('assets/local/gedung.jpg') }}" />
+    <img class="absolute z-[-2] w-[100%]  h-[350px] object-cover top-0 left-0" src="{{ asset('assets/local/gedung.jpg') }}" alt="" />
 
     <div class=" mt-16 mb-16">
-        <div class="bg-white p-10  w-[95%] mx-auto shadow-md mb-6">
+        <div class="panel-isi">
             <p class="text-primary font-bold text-3xl italic mb-3 text-center">{{ $category->name }}</p>
-            <table id="example" class="stripe hover " style="width:100%; padding-top: 1em;  padding-bottom: 1em;">
+            <table id="example" class="stripe hover tbl-modern" style="width:100%; padding-top: 1em;  padding-bottom: 1em;">
                 <thead>
                     <tr>
                         <th class="text-center" data-priority="1">No</th>

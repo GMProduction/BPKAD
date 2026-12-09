@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Session;
 */
 
 Route::get('/logout', [\App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
+// Alamat login alternatif -> halaman login admin (/auth)
+Route::redirect('/login', '/auth');
 Route::get('/track-visit', [VisitController::class, 'store']);
 Route::get('/clear-cache', function () {
     Artisan::call('optimize:clear');
@@ -34,33 +36,35 @@ Route::get('/cek-session', function () {
     return "Isi session: " . Session::get('coba', '❌ Session kosong');
 });
 Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
-    Route::get('/', function () {
-        return redirect('/admin/kustomisasi-slider');
-    })->name('dashboard');
-
-    // Redirect /dashboard ke /admin/kustomisasi-slider
+    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
     Route::get('dashboard', function () {
-        return redirect('/admin/kustomisasi-slider');
+        return redirect()->route('dashboard');
     });
 
     Route::group(['prefix' => 'aspirasi'], function () {
         Route::get('/', [\App\Http\Controllers\Admin\AspirationController::class, 'index'])->name('aspiration');
     });
     Route::group(['prefix' => 'kustomisasi-slider'], function () {
-        Route::match(['post', 'get'], '/', [\App\Http\Controllers\Admin\SliderController::class, 'index'])->name('customize.slider');
-        Route::match(['post', 'get'], '/image', [\App\Http\Controllers\Admin\SliderController::class, 'patch_image'])->name('customize.slider.image');
+        Route::get('/', [\App\Http\Controllers\Admin\SliderController::class, 'index'])->name('customize.slider');
+        Route::post('/image', [\App\Http\Controllers\Admin\SliderController::class, 'store'])->name('customize.slider.store');
+        Route::post('/destroy/{slider}', [\App\Http\Controllers\Admin\SliderController::class, 'destroy'])->name('customize.slider.destroy');
     });
 
     Route::group(['prefix' => 'kustomisasi-sejarah'], function () {
-        Route::match(['post', 'get'], '/', [\App\Http\Controllers\Admin\CustomizeController::class, 'home'])->name('customize.home');
+        Route::get('/', [\App\Http\Controllers\Admin\CustomizeController::class, 'home'])->name('customize.home');
+        Route::post('/', [\App\Http\Controllers\Admin\CustomizeController::class, 'simpan_home'])->name('customize.home.simpan');
     });
 
     Route::group(['prefix' => 'kustomisasi-profil'], function () {
-        Route::match(['post', 'get'], '/', [\App\Http\Controllers\Admin\CustomizeController::class, 'profile'])->name('customize.profile');
+        Route::get('/', [\App\Http\Controllers\Admin\CustomizeController::class, 'profile'])->name('customize.profile');
+        Route::post('/', [\App\Http\Controllers\Admin\CustomizeController::class, 'simpan_profile'])->name('customize.profile.simpan');
     });
 
     Route::group(['prefix' => 'kustomisasi-bidang'], function () {
         Route::match(['post', 'get'], '/', [\App\Http\Controllers\Admin\CustomizeController::class, 'bidang'])->name('customize.bidang');
+        Route::post('/simpan', [\App\Http\Controllers\Admin\CustomizeController::class, 'simpan_bidang'])->name('customize.bidang.simpan');
+        Route::post('/image/upload', [\App\Http\Controllers\Admin\CustomizeController::class, 'upload_sector_image'])->name('customize.bidang.image.upload');
+        Route::post('/image/destroy/{image}', [\App\Http\Controllers\Admin\CustomizeController::class, 'destroy_sector_image'])->name('customize.bidang.image.destroy');
         Route::match(['post', 'get'], '/image', [\App\Http\Controllers\Admin\CustomizeController::class, 'patch_image'])->name('customize.bidang.image');
     });
 
@@ -90,6 +94,8 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
         Route::post('/informasi-berkala/delete', [\App\Http\Controllers\Admin\InformationController::class, 'delete'])->name('admin.information.delete');
         Route::post('/informasi-detail/delete', [\App\Http\Controllers\Admin\InformationController::class, 'deleteDetail'])->name('admin.information-detail.delete');
         Route::post('/{id}/informasi-berkala/category', [\App\Http\Controllers\Admin\InformationController::class, 'add_information_category'])->name('admin.information.category.add');
+        Route::post('/kategori/{id}/ubah', [\App\Http\Controllers\Admin\InformationController::class, 'rename_information_category'])->whereNumber('id')->name('admin.information.category.rename');
+        Route::post('/kategori/{id}/hapus', [\App\Http\Controllers\Admin\InformationController::class, 'delete_information_category'])->whereNumber('id')->name('admin.information.category.delete');
         Route::post('/public-information/patch', [\App\Http\Controllers\Admin\InformationController::class, 'public_information_patch'])->name('admin.information.public.patch');
         Route::post('/information/patch', [\App\Http\Controllers\Admin\InformationController::class, 'information_patch'])->name('admin.information.patch');
         Route::post('/non-periodic/category', [\App\Http\Controllers\Admin\InformationController::class, 'add_category_non_periodic'])->name('admin.information.non-periodic.category');
@@ -122,6 +128,9 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
 
     Route::group(['prefix' => 'kustomisasi-produkhukum'], function () {
         Route::match(['POST', 'GET'], '', [\App\Http\Controllers\Admin\ProdukHukumController::class, 'index'])->name('customize.produkhukum');
+        Route::post('store', [\App\Http\Controllers\Admin\ProdukHukumController::class, 'store'])->name('customize.produkhukum.store');
+        Route::post('perda/destroy/{id}', [\App\Http\Controllers\Admin\ProdukHukumController::class, 'destroyPerda'])->name('customize.produkhukum.perda.destroy');
+        Route::post('perwali/destroy/{id}', [\App\Http\Controllers\Admin\ProdukHukumController::class, 'destroyPerwali'])->name('customize.produkhukum.perwali.destroy');
     });
     Route::group(['prefix' => 'kustomisasi-layanan'], function () {
         Route::match(['POST', 'GET'], '', [\App\Http\Controllers\Admin\CustomizeServiceController::class, 'index'])->name('customize.layanan');
@@ -133,12 +142,13 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
     });
 });
 
-Route::middleware(\App\Http\Middleware\SecurityHeader::class)->group(function () {
+Route::middleware([\App\Http\Middleware\SecurityHeader::class, \App\Http\Middleware\CatatKunjungan::class])->group(function () {
     Route::match(['get', 'post'], '/auth', [\App\Http\Controllers\AuthController::class, 'login'])->name('login');
 
     Route::get('/', [HomeController::class, 'index'])->name('beranda');
 
     Route::group(['prefix' => 'profil'], function () {
+        Route::get('/sejarah', [\App\Http\Controllers\LandingPage\ProfileController::class, 'history'])->name('sejarah');
         Route::get('/visimisi', [\App\Http\Controllers\LandingPage\ProfileController::class, 'vision'])->name('visimisi');
         Route::get('/motto', [\App\Http\Controllers\LandingPage\ProfileController::class, 'motto'])->name('motto');
         Route::get('/struktur', [\App\Http\Controllers\LandingPage\ProfileController::class, 'structure'])->name('structure');
@@ -151,7 +161,8 @@ Route::middleware(\App\Http\Middleware\SecurityHeader::class)->group(function ()
             return view('maklumat');
         })->name('maklumat');
         Route::get('/standarpelayanan', function () {
-            return view('sp');
+            $standarPelayanan = \App\Models\Service::where('service_type', 2)->orderBy('id', 'asc')->get();
+            return view('sp', compact('standarPelayanan'));
         })->name('sp');
         Route::get('/informasi-layanan', [\App\Http\Controllers\LandingPage\InfoLayananController::class, 'index'])->name('informasilayanan');
     });
@@ -207,10 +218,12 @@ Route::middleware(\App\Http\Middleware\SecurityHeader::class)->group(function ()
 
     Route::get('/faq', [\App\Http\Controllers\LandingPage\FaqController::class, 'index'])->name('faq');
 
+    Route::get('/aksesibilitas', function () {
+        return view('aksesibilitas');
+    })->name('aksesibilitas');
+
     Route::prefix('produk-hukum')->group(function () {
         Route::get('/produkhukumperda', [\App\Http\Controllers\LandingPage\ProdukHukumController::class, 'regionPage'])->name('produkhukumperda');
         Route::get('/produkhukumperwali', [\App\Http\Controllers\LandingPage\ProdukHukumController::class, 'mayorPage'])->name('produkhukumperwali');
-        Route::delete('/perda/delete/{id}', [\App\Http\Controllers\LandingPage\ProdukHukumController::class, 'destroyPerda']);
-        Route::delete('/perwali/delete/{id}', [\App\Http\Controllers\LandingPage\ProdukHukumController::class, 'destroyPerwali']);
     });
 });
